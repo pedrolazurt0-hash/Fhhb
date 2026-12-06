@@ -243,7 +243,7 @@ async function loadProfile(){
 
   profile=data;
 
-  if(profile.blocked){
+  if(profile.is_blocked){
     say("Твой аккаунт заблокирован.");
     await logout();
     return;
@@ -389,41 +389,7 @@ async function loadNewGifts(){
   });
 }
 
-    name.textContent=names[gift.gift_code]||gift.gift_code;
-
-    const date=document.createElement("p");
-    date.textContent="Куплен: "+new Date(gift.purchased_at).toLocaleString("ru-RU");
-
-    item.append(name,date);
-    list.append(item);
-  });
-}
-
-
-  list.replaceChildren();
-
-  data.forEach(gift=>{
-    const card=document.createElement("div");
-    card.className="card";
-
-    const name=document.createElement("h2");
-    name.textContent=gift.gift_name;
-
-    const stock=document.createElement("p");
-    stock.textContent="Осталось: "+gift.stock+" из 5";
-
-    const price=document.createElement("p");
-    price.textContent="Цена: "+Number(gift.price).toLocaleString("ru-RU")+" монет";
-
-    const buy=document.createElement("button");
-    buy.textContent=gift.stock>0?"Купить":"Нет в наличии";
-    buy.disabled=gift.stock<=0;
-    buy.onclick=()=>buyGift(gift.gift_code);
-
-    card.append(name,stock,price,buy);
-    list.append(card);
-  });
-}
+    
   async function loadMyGifts(){
   const list=document.getElementById("myGiftList");
   list.textContent="Загружаем твои подарки...";
