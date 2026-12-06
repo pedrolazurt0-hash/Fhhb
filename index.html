@@ -106,10 +106,13 @@ button:disabled{opacity:.5}
 
 
 
+
 <section class="card">
   <h2>🎁 Магазин подарков</h2>
+
   <button onclick="showGiftTab('old')">🧸 Старые подарки</button>
   <button onclick="showGiftTab('new')">✨ Новые подарки</button>
+  <button onclick="showGiftTab('mine')">🎁 Мои подарки</button>
 
   <div id="oldGifts">
     <button onclick="buyGift('teddy')">🧸 Мишка</button>
@@ -119,7 +122,12 @@ button:disabled{opacity:.5}
   <div id="newGifts" class="hidden">
     <div id="newGiftList">Загрузка подарков...</div>
   </div>
+
+  <div id="myGifts" class="hidden">
+    <div id="myGiftList">Мои подарки</div>
+  </div>
 </section>
+
 
 
 <section class="card">
@@ -329,8 +337,10 @@ async function buyGift(giftCode){
 function showGiftTab(tab){
   document.getElementById("oldGifts").classList.toggle("hidden",tab!=="old");
   document.getElementById("newGifts").classList.toggle("hidden",tab!=="new");
+  document.getElementById("myGifts").classList.toggle("hidden",tab!=="mine");
 
   if(tab==="new") loadNewGifts();
+  if(tab==="mine") loadMyGifts();
 }
 
 async function loadNewGifts(){
@@ -347,6 +357,38 @@ async function loadNewGifts(){
     list.textContent="Ошибка: "+error.message;
     return;
   }
+  
+
+  list.replaceChildren();
+
+  if(!data || data.length===0){
+    list.textContent="Ты пока не купил подарков.";
+    return;
+  }
+
+  data.forEach(gift=>{
+    const item=document.createElement("div");
+    item.className="card";
+
+    const name=document.createElement("h2");
+    const names={
+      teddy:"🧸 Мишка",
+      admin_gift:"👑 Админ-подарок",
+      skull:"💀 Череп",
+      poop:"💩",
+      smile:"😊"
+    };
+
+    name.textContent=names[gift.gift_code]||gift.gift_code;
+
+    const date=document.createElement("p");
+    date.textContent="Куплен: "+new Date(gift.purchased_at).toLocaleString("ru-RU");
+
+    item.append(name,date);
+    list.append(item);
+  });
+}
+
 
   list.replaceChildren();
 
@@ -372,6 +414,50 @@ async function loadNewGifts(){
     list.append(card);
   });
 }
+  async function loadMyGifts(){
+  const list=document.getElementById("myGiftList");
+  list.textContent="Загружаем твои подарки...";
+
+  const {data,error}=await db
+    .from("user_gifts")
+    .select("gift_code,purchased_at")
+    .eq("user_id",currentUser.id)
+    .order("purchased_at",{ascending:false});
+
+  if(error){
+    list.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || data.length===0){
+    list.textContent="Ты пока не купил подарков.";
+    return;
+  }
+
+  data.forEach(gift=>{
+    const item=document.createElement("div");
+    item.className="card";
+
+    const names={
+      teddy:"🧸 Мишка",
+      admin_gift:"👑 Админ-подарок",
+      skull:"💀 Череп",
+      poop:"💩",
+      smile:"😊"
+    };
+
+    const name=document.createElement("h2");
+    name.textContent=names[gift.gift_code]||gift.gift_code;
+
+    const date=document.createElement("p");
+    date.textContent="Куплен: "+new Date(gift.purchased_at).toLocaleString("ru-RU");
+
+    item.append(name,date);
+    list.append(item);
+  });
+  }
 
 
 async function petCat(){
