@@ -361,23 +361,33 @@ async function loadNewGifts(){
 
   list.replaceChildren();
 
-  if(!data || data.length===0){
-    list.textContent="Ты пока не купил подарков.";
+    if(!data || data.length===0){
+    list.textContent="Подарков пока нет.";
     return;
   }
 
   data.forEach(gift=>{
-    const item=document.createElement("div");
-    item.className="card";
+    const card=document.createElement("div");
+    card.className="card";
 
     const name=document.createElement("h2");
-    const names={
-      teddy:"🧸 Мишка",
-      admin_gift:"👑 Админ-подарок",
-      skull:"💀 Череп",
-      poop:"💩",
-      smile:"😊"
-    };
+    name.textContent=gift.gift_name;
+
+    const stock=document.createElement("p");
+    stock.textContent="Осталось: "+gift.stock+" из 5";
+
+    const price=document.createElement("p");
+    price.textContent="Цена: "+Number(gift.price).toLocaleString("ru-RU")+" монет";
+
+    const buy=document.createElement("button");
+    buy.textContent=gift.stock>0?"Купить":"Нет в наличии";
+    buy.disabled=gift.stock<=0;
+    buy.onclick=()=>buyGift(gift.gift_code);
+
+    card.append(name,stock,price,buy);
+    list.append(card);
+  });
+}
 
     name.textContent=names[gift.gift_code]||gift.gift_code;
 
