@@ -311,12 +311,20 @@ async function spin(){
 }
 
 
+
 async function buyGift(giftCode){
   const {data,error}=await db.rpc("buy_gift",{p_gift_code:giftCode});
-  if(error){say(error.message);return;}
-  say("Подарок куплен! "+JSON.stringify(data));
+
+  if(error){
+    say(error.message);
+    return;
+  }
+
+  say("Подарок куплен!");
   await loadProfile();
+  await loadNewGifts();
 }
+
   
 function showGiftTab(tab){
   document.getElementById("oldGifts").classList.toggle("hidden",tab!=="old");
