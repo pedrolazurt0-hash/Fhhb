@@ -317,6 +317,54 @@ async function buyGift(giftCode){
   say("Подарок куплен! "+JSON.stringify(data));
   await loadProfile();
 }
+  
+function showGiftTab(tab){
+  document.getElementById("oldGifts").classList.toggle("hidden",tab!=="old");
+  document.getElementById("newGifts").classList.toggle("hidden",tab!=="new");
+
+  if(tab==="new") loadNewGifts();
+}
+
+async function loadNewGifts(){
+  const list=document.getElementById("newGiftList");
+  list.textContent="Загружаем подарки...";
+
+  const {data,error}=await db
+    .from("gift_stock")
+    .select("gift_code,gift_name,price,stock")
+    .in("gift_code",["skull","poop","smile"])
+    .order("price");
+
+  if(error){
+    list.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(gift=>{
+    const card=document.createElement("div");
+    card.className="card";
+
+    const name=document.createElement("h2");
+    name.textContent=gift.gift_name;
+
+    const stock=document.createElement("p");
+    stock.textContent="Осталось: "+gift.stock+" из 5";
+
+    const price=document.createElement("p");
+    price.textContent="Цена: "+Number(gift.price).toLocaleString("ru-RU")+" монет";
+
+    const buy=document.createElement("button");
+    buy.textContent=gift.stock>0?"Купить":"Нет в наличии";
+    buy.disabled=gift.stock<=0;
+    buy.onclick=()=>buyGift(gift.gift_code);
+
+    card.append(name,stock,price,buy);
+    list.append(card);
+  });
+}
+
 
 async function petCat(){
   const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
