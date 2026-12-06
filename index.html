@@ -61,8 +61,8 @@ button:disabled{opacity:.5}
 <section class="card">
 <h2>🎁 Магазин подарков</h2>
 <p>Покупай подарки за монеты.</p>
-<button onclick="buyGift('small_gift')">Маленький подарок</button>
-<button onclick="buyGift('big_gift')">Большой подарок</button>
+<button onclick="buyGift('teddy')">🧸 Мишка</button>
+<button onclick="buyGift('admin_gift')">👑 Админ-подарок</button>
 </section>
 
 <section class="card">
@@ -213,11 +213,12 @@ async function spin(){
   await loadProfile();
 }
 
-async function buyGift(giftId){
-  const {data,error}=await db.rpc("buy_gift",{p_gift_id:giftId});
+async function buyGift(giftCode){
+  const {data,error}=await db.rpc("buy_gift",{p_gift_code:giftCode});
   if(error){say(error.message);return;}
   say("Подарок куплен! "+JSON.stringify(data));
   await loadProfile();
+}
 }
 
 async function petCat(){
