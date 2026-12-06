@@ -39,12 +39,20 @@ button:disabled{opacity:.5}
 <input id="password" type="password" placeholder="Пароль">
 <input id="nickname" placeholder="Твой игровой ник">
 <button onclick="register()">Регистрация</button>
-<button class="secondary" onclick="login()">Войти</button
+<button class="secondary" onclick="login()">Войти</button>
 <p class="small">Если регистрация требует подтверждения почты, подтверди её и затем войди.</p>
 </section>
 
 <div id="game" class="hidden">
-<section class="card">
+  <nav class="card" id="mainMenu">
+  <h2>🐷 Главное меню</h2>
+  <button onclick="showPage('home')">🏠 Главная</button>
+  <button onclick="showPage('giftsPage')">🎁 Подарки</button>
+  <button onclick="showPage('wheelPage')">🎡 Колесо фортуны</button>
+  <button onclick="showPage('petsPage')">🐱 Питомцы</button>
+  <button onclick="showPage('profilePage')">👤 Профиль</button>
+  </nav>
+<section class="card page-section" id="profilePage">
 <h2>👤 Твой профиль</h2>
 <div>Игрок: <b id="playerName">Загрузка...</b> <span id="pigBadge" class="pig hidden">🐷</span></div>
 <p>Баланс: <b id="coins">0</b> 🪙</p>
@@ -53,7 +61,7 @@ button:disabled{opacity:.5}
 </section>
 
 
-<section class="card">
+<section class="card page-section" id="wheelPage">
 <h2>🎡 Колесо удачи</h2>
 <p>Попробуй свою удачу!</p>
 
@@ -104,10 +112,14 @@ button:disabled{opacity:.5}
 </style>
 </section>
 
+<section class="card page-section" id="home">
+  <h2>🏠 Главная</h2>
+  <h3>🐷 Добро пожаловать в PEDRO LAZURITO STORE!</h3>
+  <p>Выбирай нужный раздел в меню выше.</p>
+</section>
 
 
-
-<section class="card">
+<section class="card page-section" id="giftsPage">
   <h2>🎁 Магазин подарков</h2>
 
   <button onclick="showGiftTab('old')">🧸 Старые подарки</button>
@@ -129,8 +141,7 @@ button:disabled{opacity:.5}
 </section>
 
 
-
-<section class="card">
+<section class="card page-section" id="petsPage">
 <h2>🐱 Питомец</h2>
 <p>Погладь своего котика!</p>
 <button onclick="petCat()">Погладить котика</button>
@@ -174,8 +185,18 @@ let profile = null;
 function say(text){
   document.getElementById("message").textContent = text;
 }
+  function showPage(pageId){
+  document.querySelectorAll(".page-section").forEach(page=>{
+    page.classList.add("hidden");
+  });
 
+  const page=document.getElementById(pageId);
+  if(page){
+    page.classList.remove("hidden");
+  }
+  }
 async function register(){
+  
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const nickname = document.getElementById("nickname").value.trim();
@@ -261,7 +282,9 @@ document.getElementById("playerName").textContent=
   document.getElementById("pigBadge").classList.toggle("hidden",!hasPig);
 
   document.getElementById("admin").classList.toggle("hidden",!profile.is_admin);
+  showPage("home");
   say("Ты вошёл в игру!");
+  
 }
 
 async function logout(){
