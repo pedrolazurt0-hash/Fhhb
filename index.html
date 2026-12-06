@@ -1,13 +1,308 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="./style.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pen</title>
-  </head>
-  <body>
 
-    <script src="./script.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PEDRO LAZURITO STORE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#160d27;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:#24123c;border-bottom:2px solid #d5a843}
+h1{color:#f3c75e;margin:5px;font-size:27px}
+h2{color:#f3c75e}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#28183e;border:1px solid #60447c;border-radius:16px;padding:17px;margin:14px 0}
+input{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #9273aa;background:#170e25;color:white;font-size:16px}
+button{background:#d5a843;color:#21132f;border:0;border-radius:10px;padding:12px 16px;margin:5px;font-weight:bold;font-size:15px;cursor:pointer}
+button.secondary{background:#60447c;color:white}
+button:disabled{opacity:.5}
+.small{color:#c7b9d5;font-size:13px}
+.hidden{display:none!important}
+#message{padding:10px;color:#f3c75e}
+.pig{font-size:22px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐷 PEDRO LAZURITO STORE</h1>
+<div class="small">ИГРА • МАГАЗИН • ПОДАРКИ</div>
+</header>
+
+<main>
+<div id="message"></div>
+
+<section class="card" id="auth">
+<h2>Вход в аккаунт</h2>
+<input id="email" type="email" placeholder="Твоя почта">
+<input id="password" type="password" placeholder="Пароль">
+<input id="nickname" placeholder="Твой игровой ник">
+<button onclick="register()">Регистрация</button>
+<button class="secondary" onclick="login()">Войти</button>
+<p class="small">Если регистрация требует подтверждения почты, подтверди её и затем войди.</p>
+</section>
+
+<div id="game" class="hidden">
+<section class="card">
+<h2>👤 Твой профиль</h2>
+<div>Игрок: <b id="playerName">Загрузка...</b> <span id="pigBadge" class="pig hidden">🐷</span></div>
+<p>Баланс: <b id="coins">0</b> 🪙</p>
+<p>Звание: <b id="title">Игрок</b></p>
+<button class="secondary" onclick="logout()">Выйти</button>
+</section>
+
+<section class="card">
+<h2>🎡 Колесо удачи</h2>
+<p>Попробуй свою удачу!</p>
+<button onclick="spin()">Крутить колесо</button>
+</section>
+
+<section class="card">
+<h2>🎁 Магазин подарков</h2>
+<p>Покупай подарки за монеты.</p>
+<button onclick="buyGift('small_gift')">Маленький подарок</button>
+<button onclick="buyGift('big_gift')">Большой подарок</button>
+</section>
+
+<section class="card">
+<h2>🐱 Питомец</h2>
+<p>Погладь своего котика!</p>
+<button onclick="petCat()">Погладить котика</button>
+</section>
+
+<section class="card">
+<h2>👥 Друзья</h2>
+<input id="friendName" placeholder="Ник друга">
+<button onclick="addFriend()">Добавить друга</button>
+<button class="secondary" onclick="loadFriends()">Мои друзья</button>
+<div id="friends"></div>
+</section>
+
+<section class="card">
+<h2>🎟️ Промокод</h2>
+<input id="promo" placeholder="Введи промокод">
+<button onclick="redeemPromo()">Активировать</button>
+<p class="small">Особый промокод But открывает звание с поросёнком 🐷, если он настроен в базе данных.</p>
+</section>
+
+<section class="card hidden" id="admin">
+<h2>🛠️ Админ-панель</h2>
+<input id="targetUser" placeholder="ID игрока">
+<input id="coinAmount" type="number" placeholder="Количество монет">
+<button onclick="giveCoins()">Выдать монеты</button>
+<input id="blockUser" placeholder="ID игрока для блокировки">
+<button onclick="blockPlayer(true)">Заблокировать</button>
+<button class="secondary" onclick="blockPlayer(false)">Разблокировать</button>
+</section>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://lefibwyzndykzllqnmko.supabase.co";
+const SUPABASE_KEY = "sb_publishable_EvqaDGhmnTAxosdS2zZVjA_6QrWss7-";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser = null;
+let profile = null;
+
+function say(text){
+  document.getElementById("message").textContent = text;
+}
+
+async function register(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const nickname = document.getElementById("nickname").value.trim();
+
+  if(!email || !password || !nickname){
+    say("Заполни почту, пароль и игровой ник.");
+    return;
+  }
+
+  const {data,error} = await db.auth.signUp({
+    email,
+    password,
+    options:{data:{username:nickname}}
+  });
+
+  if(error){say(error.message);return;}
+
+  if(data.user){
+    localStorage.setItem("pending_nickname",nickname);
+  }
+
+  if(data.session){
+    currentUser=data.user;
+    await setUsername(nickname);
+    await loadProfile();
+  }else{
+    say("Регистрация создана! Проверь почту, подтверди адрес и затем войди.");
+  }
+}
+
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){say(error.message);return;}
+
+  currentUser=data.user;
+  const pending=localStorage.getItem("pending_nickname");
+  if(pending){
+    await setUsername(pending);
+    localStorage.removeItem("pending_nickname");
+  }
+  await loadProfile();
+}
+
+async function setUsername(name){
+  const {error}=await db.rpc("set_username",{p_username:name});
+  if(error) say("Не удалось установить ник: "+error.message);
+}
+
+async function loadProfile(){
+  if(!currentUser)return;
+
+  const {data,error}=await db.from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .single();
+
+  if(error){
+    say("Не удалось загрузить профиль: "+error.message);
+    return;
+  }
+
+  profile=data;
+
+  if(profile.blocked){
+    say("Твой аккаунт заблокирован.");
+    await logout();
+    return;
+  }
+
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+
+  document.getElementById("playerName").textContent=profile.username||"Игрок";
+  document.getElementById("coins").textContent=profile.coins??0;
+  document.getElementById("title").textContent=profile.title||profile.rank||"Игрок";
+
+  const hasPig=profile.title==="🐷"||profile.rank==="🐷"||profile.has_pig_title===true;
+  document.getElementById("pigBadge").classList.toggle("hidden",!hasPig);
+
+  document.getElementById("admin").classList.toggle("hidden",!profile.is_admin);
+  say("Ты вошёл в игру!");
+}
+
+async function logout(){
+  await db.auth.signOut();
+  currentUser=null;
+  profile=null;
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+  say("Ты вышел из аккаунта.");
+}
+
+async function spin(){
+  const {data,error}=await db.rpc("spin_wheel");
+  if(error){say(error.message);return;}
+  say("Колесо прокручено! "+JSON.stringify(data));
+  await loadProfile();
+}
+
+async function buyGift(giftId){
+  const {data,error}=await db.rpc("buy_gift",{p_gift_id:giftId});
+  if(error){say(error.message);return;}
+  say("Подарок куплен! "+JSON.stringify(data));
+  await loadProfile();
+}
+
+async function petCat(){
+  const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
+  if(error){say(error.message);return;}
+  say("Мяу! Ты погладил котика 🐱");
+  await loadProfile();
+}
+
+async function addFriend(){
+  const username=document.getElementById("friendName").value.trim();
+  if(!username){say("Введи ник друга.");return;}
+
+  const {data,error}=await db.rpc("add_friend",{p_username:username});
+  if(error){say(error.message);return;}
+  say("Запрос другу отправлен!");
+  document.getElementById("friendName").value="";
+}
+
+async function loadFriends(){
+  const {data,error}=await db.rpc("list_friends");
+  if(error){say(error.message);return;}
+  document.getElementById("friends").textContent=JSON.stringify(data);
+}
+
+async function redeemPromo(){
+  const code=document.getElementById("promo").value.trim();
+  if(!code){say("Введи промокод.");return;}
+
+  const {data,error}=await db.rpc("redeem_promo",{p_code:code});
+  if(error){say("Промокод не сработал: "+error.message);return;}
+
+  say("Промокод активирован!");
+  document.getElementById("promo").value="";
+  await loadProfile();
+}
+
+async function giveCoins(){
+  if(!profile?.is_admin){say("Нет доступа.");return;}
+
+  const userId=document.getElementById("targetUser").value.trim();
+  const amount=Number(document.getElementById("coinAmount").value);
+
+  if(!userId||!Number.isFinite(amount)||amount<=0){
+    say("Проверь ID игрока и количество монет.");
+    return;
+  }
+
+  const {error}=await db.rpc("admin_give_coins",{
+    p_user_id:userId,
+    p_amount:amount
+  });
+
+  if(error){say(error.message);return;}
+  say("Монеты выданы.");
+}
+
+async function blockPlayer(blocked){
+  if(!profile?.is_admin){say("Нет доступа.");return;}
+
+  const userId=document.getElementById("blockUser").value.trim();
+  if(!userId){say("Введи ID игрока.");return;}
+
+  const {error}=await db.rpc("admin_set_block",{
+    p_user_id:userId,
+    p_blocked:blocked
+  });
+
+  if(error){say(error.message);return;}
+  say(blocked?"Игрок заблокирован.":"Игрок разблокирован.");
+}
+
+db.auth.getSession().then(async({data})=>{
+  if(data.session){
+    currentUser=data.session.user;
+    await loadProfile();
+  }
+});
+
+db.auth.onAuthStateChange(async(event,session)=>{
+  if(event==="SIGNED_IN"&&session&&!currentUser){
+    currentUser=session.user;
+    await loadProfile();
+  }
+});
+</script>
+</body>
 </html>
