@@ -347,7 +347,7 @@ async function viewFriend(friendId){
     return;
   }
 
-   const {data:gifts,error:giftError}=await db
+  const {data:gifts,error:giftError}=await db
     .from("user_gifts")
     .select("*")
     .eq("user_id",friendId);
@@ -363,7 +363,7 @@ async function viewFriend(friendId){
     <p>🪙 Монеты: ${friend.coins??0}</p>
     <h3>🎁 Подарки друга</h3>
     ${(gifts||[]).length
-    g.gift_code||"🎁 Подарок"
+      ? gifts.map(g=>`<p>🎁 ${g.gift_code}</p>`).join("")
       : "Подарков пока нет."}
   `;
 }
