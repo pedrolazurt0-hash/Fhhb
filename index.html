@@ -297,6 +297,7 @@ document.getElementById("playerName").textContent=
   
 }
 async function loadFriends(){
+document.getElementById("friendsList").textContent="Функция запустилась!";
   const {data,error}=await db
     .from("friendships")
     .select("*")
