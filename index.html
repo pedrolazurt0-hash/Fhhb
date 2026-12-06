@@ -105,12 +105,22 @@ button:disabled{opacity:.5}
 </section>
 
 
+
 <section class="card">
-<h2>🎁 Магазин подарков</h2>
-<p>Покупай подарки за монеты.</p>
-<button onclick="buyGift('teddy')">🧸 Мишка</button>
-<button onclick="buyGift('admin_gift')">👑 Админ-подарок</button>
+  <h2>🎁 Магазин подарков</h2>
+  <button onclick="showGiftTab('old')">🧸 Старые подарки</button>
+  <button onclick="showGiftTab('new')">✨ Новые подарки</button>
+
+  <div id="oldGifts">
+    <button onclick="buyGift('teddy')">🧸 Мишка</button>
+    <button onclick="buyGift('admin_gift')">👑 Админ-подарок</button>
+  </div>
+
+  <div id="newGifts" class="hidden">
+    <div id="newGiftList">Загрузка подарков...</div>
+  </div>
 </section>
+
 
 <section class="card">
 <h2>🐱 Питомец</h2>
