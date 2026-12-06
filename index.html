@@ -220,7 +220,6 @@ async function buyGift(giftCode){
   say("Подарок куплен! "+JSON.stringify(data));
   await loadProfile();
 }
-}
 
 async function petCat(){
   const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
