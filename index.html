@@ -51,6 +51,7 @@ button:disabled{opacity:.5}
   <button onclick="showPage('wheelPage')">🎡 Колесо фортуны</button>
   <button onclick="showPage('petsPage')">🐱 Питомцы</button>
   <button onclick="showPage('profilePage')">👤 Профиль</button>
+  <button onclick="showPage('friendsPage')">👥 Друзья</button>
   </nav>
 <section class="card page-section" id="profilePage">
 <h2>👤 Твой профиль</h2>
@@ -59,6 +60,12 @@ button:disabled{opacity:.5}
 <p>Звание: <b id="title">Игрок</b></p>
 <button class="secondary" onclick="logout()">Выйти</button>
 </section>
+
+  <section class="card page-section" id="friendsPage">
+  <h2>👥 Мои друзья</h2>
+  <div id="friendsList">Загрузка друзей...</div>
+  <div id="friendProfile" class="hidden"></div>
+  </section>
 
 
 <section class="card page-section" id="wheelPage">
@@ -194,6 +201,9 @@ function say(text){
   if(page){
     page.classList.remove("hidden");
   }
+  if(pageId==="friendsPage"){
+  loadFriends();
+  }
   }
 async function register(){
   
@@ -285,6 +295,77 @@ document.getElementById("playerName").textContent=
   showPage("home");
   say("Ты вошёл в игру!");
   
+}
+async function loadFriends(){
+  const {data,error}=await db
+    .from("friendships")
+    .select("*")
+    .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
+
+  if(error){
+    document.getElementById("friendsList").textContent=error.message;
+    return;
+  }
+
+  const ids=(data||[]).map(f=>
+    f.user_id===currentUser.id?f.friend_id:f.user_id
+  );
+
+  if(ids.length===0){
+    document.getElementById("friendsList").textContent="У тебя пока нет друзей.";
+    return;
+  }
+
+  const {data:friends,error:friendError}=await db
+    .from("profiles")
+    .select("id,username,title,coins")
+    .in("id",ids);
+
+  if(friendError){
+    document.getElementById("friendsList").textContent=friendError.message;
+    return;
+  }
+
+  document.getElementById("friendsList").innerHTML=friends.map(f=>
+    `<button onclick="viewFriend('${f.id}')">${f.username||"Игрок"} — ${f.title||"Игрок"}</button>`
+  ).join("");
+}  
+
+async function viewFriend(friendId){
+  const area=document.getElementById("friendProfile");
+  area.classList.remove("hidden");
+  area.innerHTML="Загрузка профиля...";
+
+  const {data:friend,error}=await db
+    .from("profiles")
+    .select("username,title,coins")
+    .eq("id",friendId)
+    .single();
+
+  if(error){
+    area.textContent=error.message;
+    return;
+  }
+
+   const {data:gifts,error:giftError}=await db
+    .from("user_gifts")
+    .select("*")
+    .eq("user_id",friendId);
+
+  if(giftError){
+    area.textContent=giftError.message;
+    return;
+  }
+
+  area.innerHTML=`
+    <h3>👤 ${friend.username||"Игрок"}</h3>
+    <p>🏷️ Титул: ${friend.title||"Игрок"}</p>
+    <p>🪙 Монеты: ${friend.coins??0}</p>
+    <h3>🎁 Подарки друга</h3>
+    ${(gifts||[]).length
+    g.gift_code||"🎁 Подарок"
+      : "Подарков пока нет."}
+  `;
 }
 
 async function logout(){
