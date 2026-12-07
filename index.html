@@ -865,8 +865,12 @@ async function loadFriends(){
 
   const { data: friends, error: friendError } = await db
     .from("profiles")
-    .select("id, username, title, coins")
+    .select("*")
     .in("id", ids);
+
+console.log("IDs:", ids);
+console.log("Friends:", friends);
+console.log("Friend error:", friendError);
 
   if (friendError) {
     list.textContent = "Ошибка профилей: " + friendError.message;
