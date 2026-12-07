@@ -597,10 +597,11 @@ async function loadFriends(){
     return;
   }
 
-  if(!friends || friends.length===0){
-    list.textContent="Записи о друзьях есть, но профили не загрузились.";
-    return;
+  list.textContent="Получено профилей: "+(friends||[]).length;
+if(!friends || friends.length===0){
+  return;
   }
+    
 
   list.innerHTML="";
 
