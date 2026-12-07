@@ -741,9 +741,7 @@ card.append(name, rarityBadge, stock, price, buy);
   });
 }
 
-
-    
-  async function loadMyGifts(){
+async function loadMyGifts(){
   const list=document.getElementById("myGiftList");
   list.textContent="Загружаем твои подарки...";
 
@@ -765,28 +763,90 @@ card.append(name, rarityBadge, stock, price, buy);
     return;
   }
 
-  data.forEach(gift=>{
-    const item=document.createElement("div");
-    item.className="card";
+  const codes=[...new Set(data.map(g=>g.gift_code))];
 
-    const names={
-      teddy:"🧸",
-      admin_gift:"👑",
-      skull:"💀",
-      poop:"💩",
-      smile:"😊"
-    };
+  const {data:stock}=await db
+    .from("gift_stock")
+    .select("gift_code,gift_name,price")
+    .in("gift_code",codes);
+
+  const names={
+    teddy:"🧸",
+    admin_gift:"👑",
+    skull:"💀",
+    poop:"💩",
+    smile:"😊",
+    star:"⭐",
+    pig:"🐷",
+    earth:"🌍",
+    angola:"🇦🇴",
+    party:"🎉",
+    lip:"🫦",
+    monkey:"🐵",
+    unicorn:"🦄",
+    medal:"🎖",
+    dynamite:"🧨",
+    balloon:"🎈",
+    sparkles:"✨️",
+    trophy:"🏆",
+    basketball:"🏀",
+    banana:"🍌"
+  };
+
+  const giftsMap={};
+  (stock||[]).forEach(g=>{
+    giftsMap[g.gift_code]=g;
+  });
+
+  data.forEach(gift=>{
+    const info=giftsMap[gift.gift_code]||{};
+    const price=Number(info.price||0);
+
+    let rarity="Обычный";
+    let rarityClass="rarity-common";
+
+    if(price>10000000){
+      rarity="Легендарный";
+      rarityClass="rarity-legendary";
+    }else if(price>1000000){
+      rarity="Мифический";
+      rarityClass="rarity-mythic";
+    }else if(price>500000){
+      rarity="Эпический";
+      rarityClass="rarity-epic";
+    }else if(price>100000){
+      rarity="Редкий";
+      rarityClass="rarity-rare";
+    }
+
+    const item=document.createElement("div");
+    item.className="card gift-card "+rarityClass;
+
+    const cover=document.createElement("div");
+    cover.textContent=names[gift.gift_code]||info.gift_name||gift.gift_code;
+    cover.style.fontSize="55px";
+    cover.style.textAlign="center";
+    cover.style.padding="18px";
 
     const name=document.createElement("h2");
-    name.textContent=names[gift.gift_code]||gift.gift_code;
+    name.textContent=info.gift_name||names[gift.gift_code]||gift.gift_code;
+
+    const badge=document.createElement("div");
+    badge.className="gift-rarity "+rarityClass;
+    badge.textContent=rarity;
+
+    const priceText=document.createElement("p");
+    priceText.textContent="Цена: "+price.toLocaleString("ru-RU")+" монет";
 
     const date=document.createElement("p");
     date.textContent="Куплен: "+new Date(gift.purchased_at).toLocaleString("ru-RU");
 
-    item.append(name,date);
+    item.append(cover,name,badge,priceText,date);
     list.append(item);
   });
-  }
+}
+    
+
 async function loadAuctionMyGifts(){
   const list=document.getElementById("auctionMyGifts");
   list.textContent="Загружаем подарки...";
