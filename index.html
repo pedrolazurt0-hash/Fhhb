@@ -858,6 +858,10 @@ async function loadFriends(){
     f.user_id===currentUser.id ? f.friend_id : f.user_id
   ))];
 
+console.log("Текущий аккаунт:", currentUser.id);
+console.log("Связи друзей:", data);
+console.log("ID друзей:", ids);
+
   if(ids.length===0){
     list.textContent="Друзей пока нет.";
     return;
