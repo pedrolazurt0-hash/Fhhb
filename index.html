@@ -127,6 +127,7 @@ button:disabled{opacity:.5}
 }
 </style>
 </section>
+  
 
 <section class="card page-section" id="home">
   <h2>🏠 Главная</h2>
@@ -387,6 +388,7 @@ async function logout(){
   say("Ты вышел из аккаунта.");
 }
 
+
 async function spin(){
   const wheel = document.getElementById("wheel");
   const result = document.getElementById("wheelResult");
@@ -417,7 +419,11 @@ async function spin(){
   const center = centers[data.message] ?? 90;
   const target = 360 - center;
   const current = Number(wheel.dataset.rotation || 0);
-  const extra = 360 * 5 + target;
+  const extra = 360 * 5 + target - (current % 360);
+
+  wheel.style.transition = "none";
+  wheel.style.transform = `rotate(${current}deg)`;
+  void wheel.offsetWidth;
 
   wheel.style.transition = "transform 4s cubic-bezier(.12,.75,.15,1)";
   wheel.style.transform = `rotate(${current + extra}deg)`;
@@ -428,9 +434,20 @@ async function spin(){
   result.textContent = "🎉 Твой выигрыш: " + data.message;
   say("Колесо прокручено! " + data.message);
 
-  await loadProfile();
+  // Обновляем только количество монет, не переключая страницу
+  const {data:profileData,error:profileError} = await db
+    .from("profiles")
+    .select("coins")
+    .eq("id",currentUser.id)
+    .single();
+
+  if(!profileError && profileData){
+    document.getElementById("coins").textContent = profileData.coins;
+  }
+
   button.disabled = false;
 }
+
 
 
 
