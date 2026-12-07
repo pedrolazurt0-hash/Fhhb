@@ -108,7 +108,13 @@ button:disabled{opacity:.5}
   <button onclick="showPage('petsPage')">🐱 Питомцы</button>
   <button onclick="showPage('profilePage')">👤 Профиль</button>
   <button onclick="showPage('friendsPage')">👥 Друзья</button>
+  <button onclick="showPage('questsPage')">🎯 Ежедневные квесты</button>
   </nav>
+  <section class="card page-section" id="questsPage">
+  <h2>🎯 Ежедневные квесты</h2>
+  <p>Выполняй задания каждый день и получай монеты!</p>
+  <div id="dailyQuestsContent">Загрузка квестов...</div>
+</section>
 <section class="card page-section" id="profilePage">
 <h2>👤 Твой профиль</h2>
 <div>Игрок: <b id="playerName">Загрузка...</b> <span id="pigBadge" class="pig hidden">🐷</span></div>
@@ -345,6 +351,120 @@ function say(text){
     loadAuction();
     loadAuctionMyGifts();
   }
+  if(pageId==="questsPage"){
+  loadDailyQuests();
+  }
+  }
+
+  async function loadDailyQuests(){
+  const box = document.getElementById("dailyQuestsContent");
+  if(!currentUser){
+    box.textContent = "Сначала войди в аккаунт.";
+    return;
+  }
+
+  box.textContent = "Загружаем прогресс...";
+
+  const {error:trackError} = await db.rpc("track_daily_online");
+  if(trackError){
+    box.textContent = trackError.message;
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0,10);
+
+  const {data,error} = await db
+    .from("daily_quest_progress")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .eq("quest_date",today)
+    .maybeSingle();
+
+  if(error){
+    box.textContent = error.message;
+    return;
+  }
+
+  const p = data || {
+    online_seconds:0,
+    spins:0,
+    earned_coins:0,
+    claimed_online:false,
+    claimed_spins:false,
+    claimed_earned:false
+  };
+
+  const quests = [
+    {
+      id:"online",
+      title:"⏱ Проведи на сайте 10 минут",
+      progress:Math.min(p.online_seconds,600),
+      goal:600,
+      claimed:p.claimed_online,
+      format:v=>Math.floor(v/60)+" из 10 минут"
+    },
+    {
+      id:"spins",
+      title:"🎡 Сделай 10 прокруток колеса",
+      progress:Math.min(p.spins,10),
+      goal:10,
+      claimed:p.claimed_spins,
+      format:v=>v+" из 10 прокруток"
+    },
+    {
+      id:"earned",
+      title:"💰 Заработай больше 50 000 монет",
+      progress:Math.min(p.earned_coins,50001),
+      goal:50001,
+      claimed:p.claimed_earned,
+      format:v=>v.toLocaleString("ru-RU")+" из 50 001 монет"
+    }
+  ];
+
+  box.innerHTML = "";
+
+  quests.forEach(q=>{
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = q.title;
+
+    const progress = document.createElement("p");
+    progress.textContent = q.format(q.progress);
+
+    const reward = document.createElement("p");
+    reward.textContent = "🎁 Награда: 50 000 монет";
+
+    const button = document.createElement("button");
+    button.textContent = q.claimed ? "✅ Получено" : "🎁 Забрать награду";
+    button.disabled = q.claimed || (
+      q.id==="online" ? p.online_seconds<600 :
+      q.id==="spins" ? p.spins<10 :
+      p.earned_coins<=50000
+    );
+    button.onclick = ()=>claimDailyQuest(q.id);
+
+    card.append(title,progress,reward,button);
+    box.appendChild(card);
+  });
+  }
+
+  async function claimDailyQuest(quest){
+  const {data,error} = await db.rpc("claim_daily_quest",{
+    p_quest:quest
+  });
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById("coins").textContent = data.coins;
+
+  alert("🎉 Поздравляю! Ты получил 50 000 монет!");
+
+  await loadDailyQuests();
   }
   
   async function register(){
@@ -437,7 +557,28 @@ document.getElementById("playerName").textContent=
   showPage("home");
   }
   // Профиль обновлён
+  startDailyQuestTracking();
   
+}
+
+function startDailyQuestTracking(){
+  if(window.dailyQuestTimer) return;
+
+  const track = async()=>{
+    if(!currentUser || document.visibilityState==="hidden") return;
+
+    const questsPage = document.getElementById("questsPage");
+
+    if(questsPage && !questsPage.classList.contains("hidden")){
+      await loadDailyQuests();
+    }else{
+      const {error} = await db.rpc("track_daily_online");
+      if(error) console.log(error.message);
+    }
+  };
+
+  track();
+  window.dailyQuestTimer = setInterval(track,30000);
 }
 
 async function loadFriends() {
