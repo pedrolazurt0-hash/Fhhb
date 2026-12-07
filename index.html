@@ -311,17 +311,29 @@ button:disabled{opacity:.5}
 <p class="small">Особый промокод But открывает звание с поросёнком 🐷, если он настроен в базе данных.</p>
 </section>
 
+
 <section class="card hidden" id="admin">
-<h2>🛠️ Админ-панель</h2>
-<input id="targetUser" placeholder="ID игрока">
-<input id="coinAmount" type="number" placeholder="Количество монет">
-<button onclick="giveCoins()">Выдать монеты</button>
-<input id="blockUser" placeholder="ID игрока для блокировки">
-<button onclick="blockPlayer(true)">Заблокировать</button>
-<button class="secondary" onclick="blockPlayer(false)">Разблокировать</button>
+  <h2>🛠️ Админ-панель ⭐️</h2>
+
+  <h3>💰 Управление монетами</h3>
+  <input id="targetUser" placeholder="ID игрока">
+  <input id="coinAmount" type="number" placeholder="Количество монет">
+  <button onclick="giveCoins()">➕ Выдать монеты</button>
+  <button onclick="takeCoins()">➖ Забрать монеты</button>
+
+  <h3>🎁 Выдача подарков</h3>
+  <input id="giftTargetUser" placeholder="ID получателя">
+  <input id="giftCode" placeholder="Код подарка">
+  <button onclick="adminGiveGift()">🎁 Выдать подарок</button>
+
+  <h3>🔒 Блокировка игроков</h3>
+  <input id="blockUser" placeholder="ID игрока для блокировки">
+  <button onclick="blockPlayer(true)">Заблокировать</button>
+  <button class="secondary" onclick="blockPlayer(false)">Разблокировать</button>
 </section>
 </div>
 </main>
+
 
 <script>
 const SUPABASE_URL = "https://lefibwyzndykzllqnmko.supabase.co";
@@ -545,9 +557,14 @@ async function loadProfile(){
   document.getElementById("game").classList.remove("hidden");
 
 document.getElementById("playerName").textContent=
-  (profile.username||"Игрок")+(profile.christmas_title?" 🎄":"");
-  document.getElementById("coins").textContent=profile.coins??0;
-  document.getElementById("title").textContent=profile.title||profile.rank||"Игрок";
+  (profile.username||"Игрок")+
+  (profile.is_admin ? " ⭐️" : "")+
+  (profile.christmas_title ? " 🎄" : "");
+
+document.getElementById("coins").textContent=profile.coins??0;
+
+document.getElementById("title").textContent=
+  profile.is_admin ? "⭐️ Администратор" : (profile.title||profile.rank||"Игрок");
 
   const hasPig=profile.title==="🐷"||profile.rank==="🐷"||profile.has_pig_title===true;
   document.getElementById("pigBadge").classList.toggle("hidden",!hasPig);
@@ -1359,6 +1376,60 @@ async function giveCoins(){
 
   if(error){say(error.message);return;}
   say("Монеты выданы.");
+}
+
+async function takeCoins(){
+  if(!profile?.is_admin){
+    say("Нет доступа.");
+    return;
+  }
+
+  const userId=document.getElementById("targetUser").value.trim();
+  const amount=Number(document.getElementById("coinAmount").value);
+
+  if(!userId || !Number.isSafeInteger(amount) || amount<=0){
+    say("Проверь ID игрока и количество монет.");
+    return;
+  }
+
+  const {data,error}=await db.rpc("admin_take_coins",{
+    p_user_id:userId,
+    p_amount:amount
+  });
+
+  if(error){
+    say(error.message);
+    return;
+  }
+
+  say("Забрано "+amount+" монет. Остаток игрока: "+data.coins);
+}
+
+async function adminGiveGift(){
+  if(!profile?.is_admin){
+    say("Нет доступа.");
+    return;
+  }
+
+  const userId=document.getElementById("giftTargetUser").value.trim();
+  const giftCode=document.getElementById("giftCode").value.trim();
+
+  if(!userId || !giftCode){
+    say("Укажи ID игрока и код подарка.");
+    return;
+  }
+
+  const {error}=await db.rpc("admin_give_gift",{
+    p_user_id:userId,
+    p_gift_code:giftCode
+  });
+
+  if(error){
+    say(error.message);
+    return;
+  }
+
+  say("🎁 Подарок успешно выдан!");
 }
 
 async function blockPlayer(blocked){
