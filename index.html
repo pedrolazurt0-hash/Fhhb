@@ -457,6 +457,7 @@ function showGiftTab(tab){
   if(tab==="mine") loadMyGifts();
 }
 
+
 async function loadNewGifts(){
   const list=document.getElementById("newGiftList");
   list.textContent="Загружаем подарки...";
@@ -464,18 +465,17 @@ async function loadNewGifts(){
   const {data,error}=await db
     .from("gift_stock")
     .select("gift_code,gift_name,price,stock")
-    .in("gift_code",["skull","poop","smile"])
+    .in("gift_code",["skull","poop","smile","star","pig","earth","angola","party"])
     .order("price");
 
   if(error){
     list.textContent="Ошибка: "+error.message;
     return;
   }
-  
 
   list.replaceChildren();
 
-    if(!data || data.length===0){
+  if(!data || data.length===0){
     list.textContent="Подарков пока нет.";
     return;
   }
@@ -502,6 +502,7 @@ async function loadNewGifts(){
     list.append(card);
   });
 }
+
 
     
   async function loadMyGifts(){
