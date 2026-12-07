@@ -433,8 +433,10 @@ document.getElementById("playerName").textContent=
   document.getElementById("pigBadge").classList.toggle("hidden",!hasPig);
 
   document.getElementById("admin").classList.toggle("hidden",!profile.is_admin);
+  if(!document.querySelector(".page-section:not(.hidden)")){
   showPage("home");
-  say("Ты вошёл в игру!");
+  }
+  // Профиль обновлён
   
 }
 
