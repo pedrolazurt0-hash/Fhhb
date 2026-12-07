@@ -48,7 +48,7 @@ button:disabled{opacity:.5}
   <h2>🐷 Главное меню</h2>
   <button onclick="showPage('home')">🏠 Главная</button>
   <button onclick="showPage('giftsPage')">🎁 Подарки</button>
-    <button onclick="showPage('auctionPage')">🔨 Аукцион</button>
+  <button onclick="showPage('auctionPage')">🔨 Аукцион</button>
   <button onclick="showPage('wheelPage')">🎡 Колесо фортуны</button>
   <button onclick="showPage('petsPage')">🐱 Питомцы</button>
   <button onclick="showPage('profilePage')">👤 Профиль</button>
@@ -72,226 +72,130 @@ button:disabled{opacity:.5}
   <button class="secondary" onclick="loadFriends()">Обновить список</button>
 
   <div id="friendsList">Твои друзья появятся здесь.</div>
-
   <div id="friendProfile" class="hidden"></div>
-</section>
+  </section>
+
+  <section class="card page-section" id="wheelPage">
+  
+
+  <h2>🎡 Колесо удачи</h2>
+  <p>Попробуй свою удачу!</p>
+
+  <div class="wheel-wrap">
+    <div class="wheel-pointer">▼</div>
+    <div id="wheel" class="wheel">
+      <div class="wheel-label label-100">100 🪙<br>50%</div>
+      <div class="wheel-label label-2000">2 000 🪙<br>30%</div>
+      <div class="wheel-label label-10000">10 000 🪙<br>15%</div>
+      <div class="wheel-label label-50000">50 000<br>3%</div>
+      <div class="wheel-label label-title">🎄 2%</div>
+      <div class="wheel-center">🐷</div>
+    </div>
+  </div>
+
+  <button type="button" onclick="spin()">Крутить колесо</button>
+  <p id="wheelResult" class="small">Стоимость вращения: 1000 монет</p>
+
+  <style>
+    .wheel-wrap {
+      width: 254px;
+      margin: 35px auto 20px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      z-index: 10;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffdf57;
+      font-size: 38px;
+      line-height: 1;
+      text-shadow: 0 2px 6px #000;
+      pointer-events: none;
+    }
+
+    .wheel {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto;
+      box-sizing: border-box;
+      border-radius: 50%;
+      border: 7px solid #f3c75e;
+      background: conic-gradient(
+        #e8b94f 0deg 180deg,
+        #8053a6 180deg 288deg,
+        #d95b58 288deg 342deg,
+        #4b9b75 342deg 352.8deg,
+        #e8d7a2 352.8deg 360deg
+      );
+      position: relative;
+      box-shadow: 0 0 20px #d5a843;
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-label {
+      position: absolute;
+      z-index: 2;
+      color: white;
+      font-size: 10px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.2;
+      text-shadow: 1px 1px 3px black;
+      pointer-events: none;
+    }
+
+    .label-100 {
+      top: 50%;
+      left: 72%;
+      transform: translate(-50%, -50%);
+    }
+
+    .label-2000 {
+      top: 72%;
+      left: 27%;
+      transform: translate(-50%, -50%);
+    }
+
+    .label-10000 {
+      top: 27%;
+      left: 27%;
+      transform: translate(-50%, -50%);
+    }
+
+    .label-50000 {
+      top: 8%;
+      left: 42%;
+      font-size: 8px;
+    }
+
+    .label-title {
+      top: 8%;
+      left: 57%;
+      font-size: 8px;
+    }
+
+    .wheel-center {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: #28183e;
+      border: 4px solid #f3c75e;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      position: relative;
+      z-index: 3;
+    }
+  </style>
+   </section>
 
 
-<section class="card page-section" id="wheelPage">
-<h2>🎡 Колесо удачи</h2>
-<p>Попробуй свою удачу!</p>
 
-
-<div class="wheel-wrap">
-  <div class="wheel-pointer">▼</div>
-<div class="wheel-wrap">
-  <div class="wheel-pointer">▼</div>
-
-<div id="wheel" class="wheel">
-  <div class="wheel-label label-100">100 🪙<br>50%</div>
-  <div class="wheel-label label-2000">2 000 🪙<br>30%</div>
-  <div class="wheel-label label-10000">10 000 🪙<br>15%</div>
-  <div class="wheel-label label-50000">50 000 🪙<br>3%</div>
-  <div class="wheel-label label-title">🎄<br>2%</div>
-  <div class="wheel-center">🐷</div>
-</div>
-
-
-<button type="button" onclick="spin()">Крутить колесо</button>
-
-<p id="wheelResult" class="small">Стоимость вращения: 1000 монет</p>
-
-<style>
- .wheel-wrap {: 254px;
-  margin: 35px auto 20px;
-  position: relative;
-  overflow: visible;
-}
-
-.wheel-pointer {
-  display: block !important;
-  position: absolute;
-  z-index: 9999;
-  top: -25px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #ffdf57;
-  font-size: 38px;
-  line-height: 1;
-  text-shadow: 0 2px 6px #000;
-  pointer-events: none;
-}
-
-.wheel {
-  width: 240px;
-  height: 240px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 7px solid #f3c75e;
-  background: conic-gradient(
-    #e8b94f 0deg 180deg,
-    #8053a6 180deg 288deg,
-    #d95b58 288deg 342deg,
-    #4b9b75 342deg 352.8deg,
-    #e8d7a2 352.8deg 360deg
-  );
-  position: relative;
-  box-shadow: 0 0 20px #d5a843;
-  display: grid;
-  place-items: center;
-}
-
-.wheel-label {
-  position: absolute;
-  color: white;
-  font-size: 11px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 1.3;
-  text-shadow: 1px 1px 3px black;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.label-100 {
-  top: 48px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.label-2000 {
-  top: 145px;
-  left: 35px;
-  transform: rotate(-55deg);
-}
-
-.label-10000 {
-  top: 145px;
-  right: 25px;
-  transform: rotate(55deg);
-}
-
-.label-50000 {
-  top: 65px;
-  right: 20px;
-  transform: rotate(65deg);
-  font-size: 9px;
-}
-
-.label-title {
-  top: 25px;
-  right: 35px;
-  font-size: 10px;
-}
-
-.wheel-center {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: #28183e;
-  border: 4px solid #f3c75e;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-}
-
-<button type="button" onclick="spin()">Крутить колесо</button>
-
-<p id="wheelResult" class="small">Стоимость вращения: 1000 монет</p>
-
-<style>
-  .wheel-label {
-  position: absolute;
-  color: white;
-  font-size: 11px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 1.3;
-  text-shadow: 1px 1px 3px black;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.label-100 {
-  top: 105px;
-  left: 170px;
-}
-
-.label-2000 {
-  top: 165px;
-  left: 45px;
-}
-
-.label-10000 {
-  top: 55px;
-  left: 45px;
-}
-
-.label-50000 {
-  top: 12px;
-  left: 90px;
-  font-size: 9px;
-}
-
-.label-title {
-  top: 35px;
-  left: 125px;
-  font-size: 9px;
-}
-.wheel-wrap {
-  width: 254px;
-  margin: 35px auto 20px;
-  position: relative;
-  overflow: visible;
-}
-
-.wheel-pointer {
-  display: block !important;
-  position: absolute;
-  z-index: 9999;
-  top: -25px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #ffdf57;
-  font-size: 38px;
-  line-height: 1;
-  text-shadow: 0 2px 6px #000;
-  pointer-events: none;
-}
-
-.wheel {
-  width: 240px;
-  height: 240px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 7px solid #f3c75e;
-  background: conic-gradient(
-    #e8b94f 0deg 180deg,
-    #8053a6 180deg 288deg,
-    #d95b58 288deg 342deg,
-    #4b9b75 342deg 352.8deg,
-    #e8d7a2 352.8deg 360deg
-  );
-  position: relative;
-  box-shadow: 0 0 20px #d5a843;
-  display: grid;
-  place-items: center;
-}
-
-.wheel-center {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: #28183e;
-  border: 4px solid #f3c75e;
-  display: grid;
-  place-items: center;
-  font-size: 30px;
-}
-</style>
-</section>
 
   
 
