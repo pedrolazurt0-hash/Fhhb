@@ -873,6 +873,10 @@ async function loadFriends(){
     return;
   }
 
+  console.log("ID для поиска:", ids);
+console.log("Ответ profiles:", friends);
+console.log("Ошибка profiles:", friendError);
+
   if (!friends || friends.length === 0) {
     list.textContent = "Профили друзей не найдены.";
     return;
