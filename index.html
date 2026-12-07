@@ -306,10 +306,16 @@ document.getElementById("playerName").textContent=
 }
 async function loadFriends(){
   const list=document.getElementById("friendsList");
-  list.textContent="Загружаю друзей...";
+
+  if(!list){
+    alert("Не найден блок friendsList");
+    return;
+  }
+
+  list.textContent="Функция работает!";
 
   if(!currentUser){
-    list.textContent="Войди в аккаунт.";
+    list.textContent="Пользователь не вошёл";
     return;
   }
 
@@ -323,35 +329,7 @@ async function loadFriends(){
     return;
   }
 
-  const ids=[...new Set((data||[]).map(f=>
-    f.user_id===currentUser.id ? f.friend_id : f.user_id
-  ))];
-
-  if(ids.length===0){
-    list.textContent="У тебя пока нет друзей.";
-    return;
-  }
-
-  const {data:friends,error:friendError}=await db
-    .from("profiles")
-    .select("id,username,title,coins")
-    .in("id",ids);
-
-  if(friendError){
-    list.textContent="Ошибка профилей: "+friendError.message;
-    return;
-  }
-
-  if(!friends || friends.length===0){
-    list.textContent="Профили друзей не загрузились.";
-    return;
-  }
-
-  list.innerHTML=friends.map(f=>
-    `<button onclick="viewFriend('${f.id}')">
-      👤 ${f.username||"Игрок"} — ${f.title||"Игрок"}
-    </button>`
-  ).join("");
+  list.textContent="Найдено записей: "+(data||[]).length;
 }
 
 async function viewFriend(friendId){
