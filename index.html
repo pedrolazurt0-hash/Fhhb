@@ -305,23 +305,30 @@ document.getElementById("playerName").textContent=
   
 }
 async function loadFriends(){
-document.getElementById("friendsList").textContent="Функция запустилась!";
+  const list=document.getElementById("friendsList");
+  list.textContent="Загружаю друзей...";
+
+  if(!currentUser){
+    list.textContent="Войди в аккаунт.";
+    return;
+  }
+
   const {data,error}=await db
     .from("friendships")
     .select("*")
     .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
 
   if(error){
-    document.getElementById("friendsList").textContent=error.message;
+    list.textContent="Ошибка: "+error.message;
     return;
   }
 
-  const ids=(data||[]).map(f=>
-    f.user_id===currentUser.id?f.friend_id:f.user_id
-  );
+  const ids=[...new Set((data||[]).map(f=>
+    f.user_id===currentUser.id ? f.friend_id : f.user_id
+  ))];
 
   if(ids.length===0){
-    document.getElementById("friendsList").textContent="У тебя пока нет друзей.";
+    list.textContent="У тебя пока нет друзей.";
     return;
   }
 
@@ -331,14 +338,21 @@ document.getElementById("friendsList").textContent="Функция запуст�
     .in("id",ids);
 
   if(friendError){
-    document.getElementById("friendsList").textContent=friendError.message;
+    list.textContent="Ошибка профилей: "+friendError.message;
     return;
   }
 
-  document.getElementById("friendsList").innerHTML=friends.map(f=>
-    `<button onclick="viewFriend('${f.id}')">${f.username||"Игрок"} — ${f.title||"Игрок"}</button>`
+  if(!friends || friends.length===0){
+    list.textContent="Профили друзей не загрузились.";
+    return;
+  }
+
+  list.innerHTML=friends.map(f=>
+    `<button onclick="viewFriend('${f.id}')">
+      👤 ${f.username||"Игрок"} — ${f.title||"Игрок"}
+    </button>`
   ).join("");
-}  
+}
 
 async function viewFriend(friendId){
   const area=document.getElementById("friendProfile");
