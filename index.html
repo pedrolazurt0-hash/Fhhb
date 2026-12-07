@@ -61,11 +61,19 @@ button:disabled{opacity:.5}
 <button class="secondary" onclick="logout()">Выйти</button>
 </section>
 
-  <section class="card page-section" id="friendsPage">
+<section class="card page-section" id="friendsPage">
   <h2>👥 Мои друзья</h2>
-  <div id="friendsList">Загрузка друзей...</div>
+
+  <input id="friendName" placeholder="Ник друга">
+
+  <button onclick="addFriend()">Добавить друга</button>
+
+  <button class="secondary" onclick="loadFriends()">Обновить список</button>
+
+  <div id="friendsList">Твои друзья появятся здесь.</div>
+
   <div id="friendProfile" class="hidden"></div>
-  </section>
+</section>
 
 
 <section class="card page-section" id="wheelPage">
@@ -155,11 +163,11 @@ button:disabled{opacity:.5}
 </section>
 
 <section class="card">
-<h2>👥 Друзья</h2>
-<input id="friendName" placeholder="Ник друга">
-<button onclick="addFriend()">Добавить друга</button>
-<button class="secondary" onclick="loadFriends()">Мои друзья</button>
-<div id="friends"></div>
+  <h2>👥 Друзья</h2>
+  <input id="friendName" placeholder="Ник друга">
+  <button onclick="addFriend()">Добавить друга</button>
+  <button class="secondary" onclick="loadFriends()">Мои друзья</button>
+  <div id="friends"></div>
 </section>
 
 <section class="card">
@@ -556,12 +564,52 @@ async function addFriend(){
   if(error){say(error.message);return;}
   say("Запрос другу отправлен!");
   document.getElementById("friendName").value="";
+  await loadFriends();
 }
 
 async function loadFriends(){
-  const {data,error}=await db.rpc("list_friends");
-  if(error){say(error.message);return;}
-  document.getElementById("friends").textContent=JSON.stringify(data);
+  const list=document.getElementById("friendsList");
+  list.textContent="Загружаю друзей...";
+
+  if(!currentUser){
+    list.textContent="Войди в аккаунт.";
+    return;
+  }
+
+  const {data,error}=await db
+    .from("friendships")
+    .select("*")
+    .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
+
+  if(error){
+    list.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  if(!data || data.length===0){
+    list.textContent="Друзей пока нет.";
+    return;
+  }
+
+  const ids=data.map(f=>
+    f.user_id===currentUser.id ? f.friend_id : f.user_id
+  );
+
+  const {data:friends,error:friendError}=await db
+    .from("profiles")
+    .select("id,username,title,coins")
+    .in("id",ids);
+
+  if(friendError){
+    list.textContent="Ошибка профилей: "+friendError.message;
+    return;
+  }
+
+  list.innerHTML=friends.map(f=>
+    `<button onclick="viewFriend('${f.id}')">
+      👤 ${f.username||"Игрок"} — ${f.title||"Игрок"}
+    </button>`
+  ).join("");
 }
 
 async function redeemPromo(){
