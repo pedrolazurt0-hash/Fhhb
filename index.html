@@ -908,7 +908,7 @@ async function loadAuction(){
     sparkles:"✨️",
     trophy:"🏆",
     basketball:"🏀",
-    banana:"🍌,
+    banana:"🍌",
     teddy:"🧸 Мишка",
     admin_gift:"👑 Админ-подарок",
     skull:"💀 Череп",
@@ -921,7 +921,7 @@ async function loadAuction(){
     party:"🎉 Вечеринка"
   };
 
-  data.forEach(auction=>{
+  data.forEach(async auction=>{
     const gift=gifts.find(x=>x.id===auction.gift_id);
     const seller=sellers.find(x=>x.id===auction.seller_id);
 
