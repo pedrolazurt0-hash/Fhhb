@@ -48,6 +48,7 @@ button:disabled{opacity:.5}
   <h2>🐷 Главное меню</h2>
   <button onclick="showPage('home')">🏠 Главная</button>
   <button onclick="showPage('giftsPage')">🎁 Подарки</button>
+    <button onclick="showPage('auctionPage')">🔨 Аукцион</button>
   <button onclick="showPage('wheelPage')">🎡 Колесо фортуны</button>
   <button onclick="showPage('petsPage')">🐱 Питомцы</button>
   <button onclick="showPage('profilePage')">👤 Профиль</button>
@@ -154,6 +155,17 @@ button:disabled{opacity:.5}
     <div id="myGiftList">Мои подарки</div>
   </div>
 </section>
+
+  <section class="card page-section" id="auctionPage">
+  <h2>🔨 Аукцион подарков</h2>
+
+  <h3>🎁 Выставить подарок</h3>
+  <div id="auctionMyGifts">Загрузка твоих подарков...</div>
+
+  <h3>🛒 Подарки на продаже</h3>
+  <button onclick="loadAuction()">🔄 Обновить аукцион</button>
+  <div id="auctionList">Загрузка объявлений...</div>
+  </section>
 
 
 <section class="card page-section" id="petsPage">
@@ -494,7 +506,7 @@ async function loadNewGifts(){
 
   const {data,error}=await db
     .from("user_gifts")
-    .select("gift_code,purchased_at")
+    .select("id,gift_code,purchased_at")
     .eq("user_id",currentUser.id)
     .order("purchased_at",{ascending:false});
 
@@ -532,8 +544,182 @@ async function loadNewGifts(){
     list.append(item);
   });
   }
+async function loadAuctionMyGifts(){
+  const list=document.getElementById("auctionMyGifts");
+  list.textContent="Загружаем подарки...";
 
+  const {data,error}=await db
+    .from("user_gifts")
+    .select("id,gift_code")
+    .eq("user_id",currentUser.id);
 
+  if(error){
+    list.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || data.length===0){
+    list.textContent="У тебя пока нет подарков.";
+    return;
+  }
+
+  const names={
+    teddy:"🧸 Мишка",
+    admin_gift:"👑 Админ-подарок",
+    skull:"💀 Череп",
+    poop:"💩",
+    smile:"😊",
+    star:"⭐️ Звезда",
+    pig:"🐷 Свинка",
+    earth:"🌍 Земля",
+    angola:"🇦🇴 Ангола",
+    party:"🎉 Вечеринка"
+  };
+
+  data.forEach(gift=>{
+    const item=document.createElement("div");
+    item.className="card";
+
+    const name=document.createElement("p");
+    name.textContent=names[gift.gift_code]||gift.gift_code;
+
+    const button=document.createElement("button");
+    button.textContent="Выставить на продажу";
+    button.onclick=async()=>{
+      const price=prompt("Укажи цену в монетах (от 1 до 1000000000):");
+      if(price===null)return;
+      const amount=Number(price);
+      if(!Number.isSafeInteger(amount)||amount<1||amount>1000000000){
+        alert("Введи целое число от 1 до 1000000000");
+        return;
+      }
+
+      const {error}=await db.rpc("create_auction_listing",{
+        p_gift_id:gift.id,
+        p_price:amount
+      });
+
+      if(error){
+        alert(error.message);
+        return;
+      }
+
+      alert("Подарок выставлен на продажу!");
+      await loadAuctionMyGifts();
+      await loadAuction();
+    };
+
+    item.append(name,button);
+    list.append(item);
+  });
+}
+async function loadAuction(){
+  const list=document.getElementById("auctionList");
+  list.textContent="Загружаем объявления...";
+
+  const {data,error}=await db
+    .from("auction_listings")
+    .select("id,gift_id,seller_id,price")
+    .eq("status","active")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || data.length===0){
+    list.textContent="Пока нет объявлений.";
+    return;
+  }
+
+  const giftIds=data.map(x=>x.gift_id);
+  const sellerIds=[...new Set(data.map(x=>x.seller_id))];
+
+  const {data:gifts,error:giftError}=await db
+    .from("user_gifts")
+    .select("id,gift_code")
+    .in("id",giftIds);
+
+  const {data:sellers,error:sellerError}=await db
+    .from("profiles")
+    .select("id,username")
+    .in("id",sellerIds);
+
+  if(giftError || sellerError){
+    list.textContent="Не удалось загрузить подарки или продавцов.";
+    return;
+  }
+
+  const names={
+    teddy:"🧸 Мишка",
+    admin_gift:"👑 Админ-подарок",
+    skull:"💀 Череп",
+    poop:"💩",
+    smile:"😊",
+    star:"⭐️ Звезда",
+    pig:"🐷 Свинка",
+    earth:"🌍 Земля",
+    angola:"🇦🇴 Ангола",
+    party:"🎉 Вечеринка"
+  };
+
+  data.forEach(auction=>{
+    const gift=gifts.find(x=>x.id===auction.gift_id);
+    const seller=sellers.find(x=>x.id===auction.seller_id);
+
+    if(!gift)return;
+
+    const item=document.createElement("div");
+    item.className="card";
+
+    const title=document.createElement("h3");
+    title.textContent=names[gift.gift_code]||gift.gift_code;
+
+    const info=document.createElement("p");
+    info.textContent="Продавец: "+(seller?.username||"Игрок")+
+      " | Цена: "+auction.price.toLocaleString("ru-RU")+" монет";
+
+    item.append(title,info);
+
+    if(auction.seller_id===currentUser.id){
+      const cancel=document.createElement("button");
+      cancel.textContent="❌ Отменить продажу";
+      cancel.onclick=async()=>{
+        const {error}=await db.rpc("cancel_auction_listing",{
+          p_listing_id:auction.id
+        });
+        if(error){alert(error.message);return;}
+        alert("Объявление отменено!");
+        await loadAuction();
+        await loadAuctionMyGifts();
+      };
+      item.append(cancel);
+    }else{
+      const buy=document.createElement("button");
+      buy.textContent="🛒 Купить";
+      buy.onclick=async()=>{
+        if(!confirm("Купить этот подарок за "+auction.price+" монет?"))return;
+        const {error}=await db.rpc("buy_auction_listing",{
+          p_listing_id:auction.id
+        });
+        if(error){alert(error.message);return;}
+        alert("Подарок куплен!");
+        await loadProfile();
+        await loadAuction();
+        await loadAuctionMyGifts();
+      };
+      item.append(buy);
+    }
+
+    list.append(item);
+  });
+}
+  
 async function petCat(){
   const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
   if(error){say(error.message);return;}
