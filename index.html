@@ -830,66 +830,62 @@ async function addFriend(){
 
   
 async function loadFriends(){
-  const list=document.getElementById("friendsList");
+  const list = document.getElementById("friendsList");
 
-  if(!list){
-    say("Не найден блок списка друзей.");
+  if (!list) {
+    say("Не найден список друзей.");
     return;
   }
 
-  list.textContent="Загружаю друзей...";
-
-  if(!currentUser){
-    list.textContent="Войди в аккаунт.";
+  if (!currentUser) {
+    list.textContent = "Войди в аккаунт.";
     return;
   }
 
-  const {data,error}=await db
+  list.textContent = "Загружаю друзей...";
+
+  const { data, error } = await db
     .from("friendships")
-    .select("user_id,friend_id")
+    .select("user_id, friend_id")
     .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
 
-  if(error){
-    list.textContent="Ошибка друзей: "+error.message;
+  if (error) {
+    list.textContent = "Ошибка друзей: " + error.message;
     return;
   }
 
-  const ids=[...new Set((data||[]).map(f=>
-    f.user_id===currentUser.id ? f.friend_id : f.user_id
+  const ids = [...new Set((data || []).map(f =>
+    f.user_id === currentUser.id ? f.friend_id : f.user_id
   ))];
 
-console.log("Текущий аккаунт:", currentUser.id);
-console.log("Связи друзей:", data);
-console.log("ID друзей:", ids);
-
-  if(ids.length===0){
-    list.textContent="Друзей пока нет.";
+  if (ids.length === 0) {
+    list.textContent = "Друзей пока нет.";
     return;
   }
 
-  const {data:friends,error:friendError}=await db
+  const { data: friends, error: friendError } = await db
     .from("profiles")
-    .select("id,username,title,coins")
-    .in("id",ids);
+    .select("id, username, title, coins")
+    .in("id", ids);
 
-  if(friendError){
-    list.textContent="Ошибка профилей: "+friendError.message;
+  if (friendError) {
+    list.textContent = "Ошибка профилей: " + friendError.message;
     return;
   }
 
-  if(!friends || friends.length===0){
-  list.textContent="Друзей пока нет.";
-  return;
-}
+  if (!friends || friends.length === 0) {
+    list.textContent = "Профили друзей не найдены.";
+    return;
+  }
 
-list.innerHTML="";
+  list.innerHTML = "";
 
-friends.forEach(f=>{
-  const button=document.createElement("button");
-  button.textContent="👤 "+(f.username||"Игрок")+" — "+(f.title||"Игрок");
-  button.onclick=()=>viewFriend(f.id);
-  list.appendChild(button);
-});
+  friends.forEach(f => {
+    const button = document.createElement("button");
+    button.textContent = "👤 " + (f.username || "Игрок") + " — " + (f.title || "Игрок");
+    button.onclick = () => viewFriend(f.id);
+    list.appendChild(button);
+  });
 }
 
 
