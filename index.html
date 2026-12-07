@@ -6,7 +6,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PEDRO LAZURITO STORE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+}
 <style>
+/* РЕДКОСТЬ ПОДАРКОВ */
+
+.rarity-common {
+  color: #ddd;
+  border: 1px solid #999;
+}
+
+.rarity-rare {
+  color: #63baff;
+  border: 1px solid #299fff;
+}
+
+.rarity-epic {
+  color: #d69aff;
+  border: 1px solid #ad55ff;
+}
+
+.rarity-mythic {
+  color: #ff7777;
+  border: 1px solid #ff3333;
+  box-shadow: 0 0 12px rgba(255,50,50,.4);
+}
+
+.rarity-legendary {
+  color: #ffd76a;
+  border: 1px solid #e6ad24;
+  box-shadow: 0 0 15px rgba(255,190,50,.5);
+}
+  .gift-card.rarity-common {
+  border: 2px solid #aaa;
+  background: linear-gradient(145deg, #343434, #111);
+}
+
+.gift-card.rarity-rare {
+  border: 2px solid #299fff;
+  background: linear-gradient(145deg, #102d4a, #080d18);
+}
+
+.gift-card.rarity-epic {
+  border: 2px solid #ad55ff;
+  background: linear-gradient(145deg, #35134f, #100819);
+}
+
+.gift-card.rarity-mythic {
+  border: 2px solid #ff4444;
+  background: linear-gradient(145deg, #501515, #160707);
+}
+
+.gift-card.rarity-legendary {
+  border: 2px solid #e6ad24;
+  background: linear-gradient(145deg, #503a0d, #100b03);
+  box-shadow: 0 0 20px rgba(255,190,50,.4);
+}
 *{box-sizing:border-box}
 body{margin:0;background:#160d27;color:#fff;font-family:Arial,sans-serif}
 header{text-align:center;padding:25px 12px;background:#24123c;border-bottom:2px solid #d5a843}
@@ -428,7 +483,7 @@ async function loadFriends() {
 async function viewFriend(friendId) {
   const area = document.getElementById("friendProfile");
   area.classList.remove("hidden");
-  area.innerHTML = "Загрузка профиля...";
+  area.textContent = "Загрузка профиля...";
 
   const { data: friend, error } = await db.rpc(
     "get_friend_profile_new",
@@ -442,6 +497,26 @@ async function viewFriend(friendId) {
 
   const gifts = friend.gifts || [];
 
+  let stockData = [];
+
+  if (gifts.length) {
+    const { data, error: stockError } = await db
+      .from("gift_stock")
+      .select("gift_code,price")
+      .in("gift_code", [...new Set(gifts.map(g => g.gift_code))]);
+
+    if (stockError) {
+      area.textContent = stockError.message;
+      return;
+    }
+
+    stockData = data || [];
+  }
+
+  const prices = Object.fromEntries(
+    stockData.map(g => [g.gift_code, Number(g.price)])
+  );
+
   area.innerHTML = `
     <h3>👤 ${friend.username || "Игрок"}</h3>
     <p>🏷️ Титул: ${friend.title || "Игрок"}</p>
@@ -451,15 +526,51 @@ async function viewFriend(friendId) {
         ? new Date(friend.created_at).toLocaleDateString("ru-RU")
         : "Неизвестно"
     }</p>
-    <h3>🎁 Подарки друга</h3>
-    ${
-      gifts.length
-        ? gifts.map(g => `
-            <p>🎁 ${g.gift_name || g.gift_code}</p>
-          `).join("")
-        : "Подарков пока нет."
-    }
+    <h3>🎁 Коллекция подарков</h3>
   `;
+
+  gifts.forEach(g => {
+    const price = prices[g.gift_code] ?? 0;
+
+    let rarity = "Обычный";
+    let rarityClass = "rarity-common";
+
+    if (price > 100000 && price <= 500000) {
+      rarity = "Редкий";
+      rarityClass = "rarity-rare";
+    } else if (price > 500000 && price <= 1000000) {
+      rarity = "Эпический";
+      rarityClass = "rarity-epic";
+    } else if (price > 1000000 && price <= 10000000) {
+      rarity = "Мифический";
+      rarityClass = "rarity-mythic";
+    } else if (price > 10000000) {
+      rarity = "Легендарный";
+      rarityClass = "rarity-legendary";
+    }
+
+    const card = document.createElement("div");
+    card.className = "card gift-card " + rarityClass;
+
+    const name = document.createElement("h2");
+    name.textContent = g.gift_name || g.gift_code;
+
+    const badge = document.createElement("div");
+    badge.className = "gift-rarity " + rarityClass;
+    badge.textContent = rarity;
+
+    const date = document.createElement("p");
+    date.textContent = g.purchased_at
+      ? "📅 Получен: " + new Date(g.purchased_at).toLocaleDateString("ru-RU")
+      : "";
+
+    card.append(name, badge, date);
+    area.append(card);
+  });
+
+  if (!gifts.length) {
+    area.append("Подарков пока нет.");
+  }
 }
 
 async function logout(){
@@ -565,7 +676,11 @@ async function loadNewGifts(){
   const {data,error}=await db
     .from("gift_stock")
     .select("gift_code,gift_name,price,stock")
-    .in("gift_code",["skull","poop","smile","star","pig","earth","angola","party"])
+    .in("gift_code",[
+  "skull","poop","smile","star","pig","earth","angola","party",
+  "lip","monkey","unicorn","medal","dynamite",
+  "balloon","sparkles","trophy","basketball","banana"
+])
     .order("price");
 
   if(error){
@@ -582,7 +697,24 @@ async function loadNewGifts(){
 
   data.forEach(gift=>{
     const card=document.createElement("div");
-    card.className="card";
+    card.className="card gift-card";
+
+let rarity = "Обычный";
+let rarityClass = "rarity-common";
+
+if (gift.price > 100000 && gift.price <= 500000) {
+  rarity = "Редкий";
+  rarityClass = "rarity-rare";
+} else if (gift.price > 500000 && gift.price <= 1000000) {
+  rarity = "Эпический";
+  rarityClass = "rarity-epic";
+} else if (gift.price > 1000000 && gift.price <= 10000000) {
+  rarity = "Мифический";
+  rarityClass = "rarity-mythic";
+} else if (gift.price > 10000000) {
+  rarity = "Легендарный";
+  rarityClass = "rarity-legendary";
+}
 
     const name=document.createElement("h2");
     name.textContent=gift.gift_name;
@@ -598,7 +730,13 @@ async function loadNewGifts(){
     buy.disabled=gift.stock<=0;
     buy.onclick=()=>buyGift(gift.gift_code);
 
-    card.append(name,stock,price,buy);
+    const rarityBadge = document.createElement("div");
+rarityBadge.className = "gift-rarity " + rarityClass;
+rarityBadge.textContent = rarity;
+
+card.classList.add(rarityClass);
+
+card.append(name, rarityBadge, stock, price, buy);
     list.append(card);
   });
 }
@@ -671,6 +809,7 @@ async function loadAuctionMyGifts(){
   }
 
   const names={
+
     teddy:"🧸 Мишка",
     admin_gift:"👑 Админ-подарок",
     skull:"💀 Череп",
@@ -761,6 +900,15 @@ async function loadAuction(){
   }
 
   const names={
+    monkey:"🐵",
+    unicorn:"🦄",
+    medal:"🎖",
+    dynamite:"🧨",
+    balloon:"🎈",
+    sparkles:"✨️",
+    trophy:"🏆",
+    basketball:"🏀",
+    banana:"🍌,
     teddy:"🧸 Мишка",
     admin_gift:"👑 Админ-подарок",
     skull:"💀 Череп",
@@ -780,7 +928,34 @@ async function loadAuction(){
     if(!gift)return;
 
     const item=document.createElement("div");
-    item.className="card";
+    item.className="card gift-card";
+
+const {data:giftInfo}=await db
+  .from("gift_stock")
+  .select("price")
+  .eq("gift_code",gift.gift_code)
+  .maybeSingle();
+
+const giftPrice=Number(giftInfo?.price || 0);
+
+let rarity="Обычный";
+let rarityClass="rarity-common";
+
+if(giftPrice>100000 && giftPrice<=500000){
+  rarity="Редкий";
+  rarityClass="rarity-rare";
+}else if(giftPrice>500000 && giftPrice<=1000000){
+  rarity="Эпический";
+  rarityClass="rarity-epic";
+}else if(giftPrice>1000000 && giftPrice<=10000000){
+  rarity="Мифический";
+  rarityClass="rarity-mythic";
+}else if(giftPrice>10000000){
+  rarity="Легендарный";
+  rarityClass="rarity-legendary";
+}
+
+item.classList.add(rarityClass);
 
     const title=document.createElement("h3");
     title.textContent=names[gift.gift_code]||gift.gift_code;
