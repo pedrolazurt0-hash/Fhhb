@@ -202,11 +202,12 @@ function say(text){
     page.classList.remove("hidden");
   }
   if(pageId==="friendsPage"){
+  alert("Вкладка друзей открыта!");
   loadFriends();
   }
   }
-async function register(){
   
+  async function register(){
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const nickname = document.getElementById("nickname").value.trim();
