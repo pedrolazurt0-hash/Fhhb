@@ -81,8 +81,12 @@ button:disabled{opacity:.5}
 <h2>🎡 Колесо удачи</h2>
 <p>Попробуй свою удачу!</p>
 
-<div id="wheel" class="wheel">
-  <div class="wheel-center">🐷</div>
+
+<div class="wheel-wrap">
+  <div class="wheel-pointer">▼</div>
+  <div id="wheel" class="wheel">
+    <div class="wheel-center">🐷</div>
+  </div>
 </div>
 
 <button type="button" onclick="spin()">Крутить колесо</button>
@@ -90,10 +94,32 @@ button:disabled{opacity:.5}
 <p id="wheelResult" class="small">Стоимость вращения: 1000 монет</p>
 
 <style>
+.wheel-wrap {
+  width: 254px;
+  margin: 35px auto 20px;
+  position: relative;
+  overflow: visible;
+}
+
+.wheel-pointer {
+  display: block !important;
+  position: absolute;
+  z-index: 9999;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffdf57;
+  font-size: 38px;
+  line-height: 1;
+  text-shadow: 0 2px 6px #000;
+  pointer-events: none;
+}
+
 .wheel {
   width: 240px;
   height: 240px;
-  margin: 20px auto;
+  margin: 0 auto;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 7px solid #f3c75e;
   background: conic-gradient(
@@ -108,6 +134,7 @@ button:disabled{opacity:.5}
   display: grid;
   place-items: center;
 }
+
 .wheel-center {
   width: 65px;
   height: 65px;
@@ -118,15 +145,9 @@ button:disabled{opacity:.5}
   place-items: center;
   font-size: 30px;
 }
-.wheel.spinning {
-  animation: wheelSpin 4s cubic-bezier(.12,.75,.15,1) forwards;
-}
-@keyframes wheelSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(1800deg); }
-}
 </style>
 </section>
+
   
 
 <section class="card page-section" id="home">
