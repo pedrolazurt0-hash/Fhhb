@@ -382,68 +382,83 @@ document.getElementById("playerName").textContent=
   say("Ты вошёл в игру!");
   
 }
-async function loadFriends(){
-  const list=document.getElementById("friendsList");
 
-  if(!list){
-    alert("Не найден блок friendsList");
+async function loadFriends() {
+  const list = document.getElementById("friendsList");
+
+  if (!list) return;
+
+  if (!currentUser) {
+    list.textContent = "Пользователь не вошёл";
     return;
   }
 
-  list.textContent="Функция работает!";
+  list.textContent = "Загружаю друзей...";
 
-  if(!currentUser){
-    list.textContent="Пользователь не вошёл";
+  const { data, error } = await db.rpc("get_my_friends");
+
+  if (error) {
+    list.textContent = "Ошибка: " + error.message;
     return;
   }
 
-  const {data,error}=await db
-    .from("friendships")
-    .select("*")
-    .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
-
-  if(error){
-    list.textContent="Ошибка: "+error.message;
+  if (!data || data.length === 0) {
+    list.textContent = "У тебя пока нет друзей.";
     return;
   }
 
-  list.textContent="Найдено записей: "+(data||[]).length;
+  list.innerHTML = "";
+
+  data.forEach(friend => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    item.innerHTML = `
+      <b>${friend.username}</b>
+      <p>🪙 Монеты: ${friend.coins ?? 0}</p>
+      <p>🏷️ Титул: ${friend.title || "Нет титула"}</p>
+      <button onclick="viewFriend('${friend.id}')">Профиль</button>
+      <button class="secondary" onclick="removeFriend('${friend.id}')">Удалить</button>
+    `;
+
+    list.appendChild(item);
+  });
 }
   
-async function viewFriend(friendId){
-  const area=document.getElementById("friendProfile");
+async function viewFriend(friendId) {
+  const area = document.getElementById("friendProfile");
   area.classList.remove("hidden");
-  area.innerHTML="Загрузка профиля...";
+  area.innerHTML = "Загрузка профиля...";
 
-  const {data:friend,error}=await db
-    .from("profiles")
-    .select("username,title,coins")
-    .eq("id",friendId)
-    .single();
+  const { data: friend, error } = await db.rpc(
+    "get_friend_profile_new",
+    { p_friend_id: friendId }
+  );
 
-  if(error){
-    area.textContent=error.message;
+  if (error) {
+    area.textContent = error.message;
     return;
   }
 
-  const {data:gifts,error:giftError}=await db
-    .from("user_gifts")
-    .select("*")
-    .eq("user_id",friendId);
+  const gifts = friend.gifts || [];
 
-  if(giftError){
-    area.textContent=giftError.message;
-    return;
-  }
-
-  area.innerHTML=`
-    <h3>👤 ${friend.username||"Игрок"}</h3>
-    <p>🏷️ Титул: ${friend.title||"Игрок"}</p>
-    <p>🪙 Монеты: ${friend.coins??0}</p>
+  area.innerHTML = `
+    <h3>👤 ${friend.username || "Игрок"}</h3>
+    <p>🏷️ Титул: ${friend.title || "Игрок"}</p>
+    <p>🪙 Монеты: ${friend.coins ?? 0}</p>
+    <p>📅 Регистрация: ${
+      friend.created_at
+        ? new Date(friend.created_at).toLocaleDateString("ru-RU")
+        : "Неизвестно"
+    }</p>
     <h3>🎁 Подарки друга</h3>
-    ${(gifts||[]).length
-      ? gifts.map(g=>`<p>🎁 ${g.gift_code}</p>`).join("")
-      : "Подарков пока нет."}
+    ${
+      gifts.length
+        ? gifts.map(g => `
+            <p>🎁 ${g.gift_name || g.gift_code}</p>
+          `).join("")
+        : "Подарков пока нет."
+    }
   `;
 }
 
@@ -829,72 +844,57 @@ async function addFriend(){
 }
 
   
-async function loadFriends(){
+async function loadFriends() {
   const list = document.getElementById("friendsList");
 
-  if (!list) {
-    say("Не найден список друзей.");
-    return;
-  }
+  list.innerHTML = "Загружаю друзей...";
 
-  if (!currentUser) {
-    list.textContent = "Войди в аккаунт.";
-    return;
-  }
-
-  list.textContent = "Загружаю друзей...";
-
-  const { data, error } = await db
-    .from("friendships")
-    .select("user_id, friend_id")
-    .or(`user_id.eq.${currentUser.id},friend_id.eq.${currentUser.id}`);
+  const { data, error } = await db.rpc("get_my_friends");
 
   if (error) {
-    list.textContent = "Ошибка друзей: " + error.message;
+    list.innerHTML = "Ошибка: " + error.message;
     return;
   }
 
-  const ids = [...new Set((data || []).map(f =>
-    f.user_id === currentUser.id ? f.friend_id : f.user_id
-  ))];
-
-  if (ids.length === 0) {
-    list.textContent = "Друзей пока нет.";
-    return;
-  }
-
-  const { data: friends, error: friendError } = await db
-    .from("profiles")
-    .select("*")
-    .in("id", ids);
-
-console.log("IDs:", ids);
-console.log("Friends:", friends);
-console.log("Friend error:", friendError);
-
-  if (friendError) {
-    list.textContent = "Ошибка профилей: " + friendError.message;
-    return;
-  }
-
-  console.log("ID для поиска:", ids);
-console.log("Ответ profiles:", friends);
-console.log("Ошибка profiles:", friendError);
-
-  if (!friends || friends.length === 0) {
-    list.textContent = "Профили друзей не найдены.";
+  if (!data || data.length === 0) {
+    list.innerHTML = "У тебя пока нет друзей.";
     return;
   }
 
   list.innerHTML = "";
 
-  friends.forEach(f => {
-    const button = document.createElement("button");
-    button.textContent = "👤 " + (f.username || "Игрок") + " — " + (f.title || "Игрок");
-    button.onclick = () => viewFriend(f.id);
-    list.appendChild(button);
+  data.forEach(friend => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    item.innerHTML = `
+      <b>${friend.username}</b>
+      <p>🪙 Монеты: ${friend.coins ?? 0}</p>
+      <p>🏷️ Титул: ${friend.title || "Нет титула"}</p>
+      <button onclick="viewFriend('${friend.id}')">Профиль</button>
+      <button class="secondary" onclick="removeFriend('${friend.id}')">Удалить</button>
+    `;
+
+    list.appendChild(item);
   });
 }
+
+async function removeFriend(friendId) {
+  if (!confirm("Удалить этого друга?")) return;
+
+  const { error } = await db.rpc("remove_friend_new", {
+    p_friend_id: friendId
+  });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Друг удалён");
+  await loadFriends();
+}
+
 
 
 
