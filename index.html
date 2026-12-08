@@ -618,6 +618,9 @@ button:disabled{opacity:.5}
     <p>❤️ Жизни: <span id="catLives">10</span>/10</p>
 
     <button onclick="feedCat()">🍖 Покормить — 1000 монет</button>
+    <button class="secondary" onclick="toggleWanderingCat()" id="catVisibilityButton">
+  🙈 Скрыть бегущего котика
+    </button>
 
     <p id="catMessage">Погладь котика!</p>
   </div>
@@ -1663,6 +1666,16 @@ function switchPetTab(tab){
 }
 
 async function petCat(){
+  function toggleWanderingCat(){
+  const cat = document.getElementById("wanderingCat");
+  const button = document.getElementById("catVisibilityButton");
+
+  cat.classList.toggle("hidden");
+
+  button.textContent = cat.classList.contains("hidden")
+    ? "🐾 Показать бегущего котика"
+    : "🙈 Скрыть бегущего котика";
+  }
   const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
 
   if(error){
