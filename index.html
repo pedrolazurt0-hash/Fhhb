@@ -108,11 +108,10 @@
   z-index: 2;
 }
 
-.leg1 { left: 35px; animation: legWalk 0.35s infinite alternate; }
-.leg2 { left: 53px; animation: legWalk 0.35s infinite alternate-reverse; }
-.leg3 { left: 83px; animation: legWalk 0.35s infinite alternate-reverse; }
-.leg4 { left: 101px; animation: legWalk 0.35s infinite alternate; }
-
+.leg1 { left: 35px; animation: legWalk 0.22s infinite alternate; }
+.leg2 { left: 53px; animation: legWalk 0.22s infinite alternate-reverse; }
+.leg3 { left: 83px; animation: legWalk 0.22s infinite alternate; }
+.leg4 { left: 101px; animation: legWalk 0.22s infinite alternate-reverse; }
 .catTail {
   position: absolute;
   width: 35px;
@@ -141,37 +140,36 @@
   position: fixed;
   bottom: 20%;
   left: 0;
-  font-size: 48px;
+  width: 130px;
+  height: 110px;
   z-index: 9999;
   cursor: pointer;
-  animation: catTravel 15s linear infinite alternate;
+  animation: catTravel 15s linear infinite;
   user-select: none;
-}
+  transform-origin: center;
+  }
 
 @keyframes catTravel {
-  from {
+  0% {
     left: 0;
     transform: scaleX(1);
   }
-  to {
+  49% {
     left: calc(100vw - 130px);
     transform: scaleX(1);
   }
-}
-
-  /* Белый котик */
-#whiteCat {
-  font-size: 75px;
-  width: fit-content;
-  margin: 20px auto;
-  cursor: pointer;
-  animation: catBounce 0.8s infinite ease-in-out;
-  user-select: none;
-  transition: transform 0.3s;
-}
-
-#whiteCat:hover {
-  transform: scale(1.15);
+  50% {
+    left: calc(100vw - 130px);
+    transform: scaleX(-1);
+  }
+  99% {
+    left: 0;
+    transform: scaleX(-1);
+  }
+  100% {
+    left: 0;
+    transform: scaleX(1);
+  }
 }
 
 @keyframes catBounce {
@@ -335,6 +333,7 @@ button:disabled{opacity:.5}
 <p class="small">Если регистрация требует подтверждения почты, подтверди её и затем войди.</p>
 </section>
 
+ <div id="game" class="hidden">
 <div id="wanderingCat" onclick="petCat()" title="Нажми на котика — получи 10 монет!">
   <div class="cartoonCat">
     <div class="catTail"></div>
@@ -821,6 +820,7 @@ async function loadProfile(){
   }
 
   profile=data;
+  document.getElementById("wanderingCat").classList.toggle("hidden", profile.special_cat !== true);
 
   if(profile.is_blocked){
     say("Твой аккаунт заблокирован.");
