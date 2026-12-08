@@ -37,6 +37,13 @@
   border: 1px solid #e6ad24;
   box-shadow: 0 0 15px rgba(255,190,50,.5);
 }
+.rarity-secret {
+  color: #ffffff;
+  background: #080808;
+  border: 1px solid #555555;
+  box-shadow: 0 0 18px rgba(0,0,0,.9);
+  text-shadow: 0 0 6px #ffffff;
+}
   .gift-card.rarity-common {
   border: 2px solid #aaa;
   background: linear-gradient(145deg, #343434, #111);
@@ -695,26 +702,31 @@ async function viewFriend(friendId) {
     let rarity = "Обычный";
     let rarityClass = "rarity-common";
 
-    if (price > 100000 && price <= 500000) {
-      rarity = "Редкий";
-      rarityClass = "rarity-rare";
-    } else if (price > 500000 && price <= 1000000) {
-      rarity = "Эпический";
-      rarityClass = "rarity-epic";
-    } else if (price > 1000000 && price <= 10000000) {
-      rarity = "Мифический";
-      rarityClass = "rarity-mythic";
+    if (g.gift_code === "pedro_lazurito") {
+      rarity = "Secret ⚫️";
+      rarityClass = "rarity-secret";
     } else if (price > 10000000) {
       rarity = "Легендарный";
       rarityClass = "rarity-legendary";
+    } else if (price > 1000000) {
+      rarity = "Мифический";
+      rarityClass = "rarity-mythic";
+    } else if (price > 500000) {
+      rarity = "Эпический";
+      rarityClass = "rarity-epic";
+    } else if (price > 100000) {
+      rarity = "Редкий";
+      rarityClass = "rarity-rare";
     }
 
     const card = document.createElement("div");
     card.className = "card gift-card " + rarityClass;
 
     const name = document.createElement("h2");
-    name.textContent = g.gift_name || g.gift_code;
-
+name.textContent = g.gift_code === "pedro_lazurito"
+  ? "🃏 PEDRO LAZURITO"
+  : g.gift_name || g.gift_code;
+    
     const badge = document.createElement("div");
     badge.className = "gift-rarity " + rarityClass;
     badge.textContent = rarity;
@@ -839,7 +851,14 @@ async function loadNewGifts(){
     .in("gift_code",[
   "skull","poop","smile","star","pig","earth","angola","party",
   "lip","monkey","unicorn","medal","dynamite",
-  "balloon","sparkles","trophy","basketball","banana"
+  "balloon","sparkles","trophy","basketball","banana",
+  "flower","heart","party_face","cold_face","grin","clown",
+  "alien","ghost","ogre","sweat_drops","bomb","brain",
+  "bald_woman","wheelchair_man","tornado","thunderstorm",
+  "comet","fire","ocean","circus","mountain","house",
+  "soccer_ball","billiards","crystal_ball","slot_machine",
+  "pedro_lazurito","chess_pawn","kite","dice"
+])
 ])
     .order("price");
 
@@ -877,12 +896,13 @@ if (gift.price > 100000 && gift.price <= 500000) {
 }
 
     const name=document.createElement("h2");
-    name.textContent=gift.gift_name;
+name.textContent=gift.gift_code==="pedro_lazurito"
+  ? "🃏 PEDRO LAZURITO"
+  : gift.gift_name;
 
-    const stock=document.createElement("p");
-    stock.textContent="Осталось: "+gift.stock+" из 5";
-
+    stock.textContent="Осталось: "+gift.stock+" из "+(gift.gift_code==="pedro_lazurito"?1:5);
     const price=document.createElement("p");
+    
     price.textContent="Цена: "+Number(gift.price).toLocaleString("ru-RU")+" монет";
 
     const buy=document.createElement("button");
@@ -916,21 +936,7 @@ async function loadMyGifts(){
     return;
   }
 
-  list.replaceChildren();
-
-  if(!data || data.length===0){
-    list.textContent="Ты пока не купил подарков.";
-    return;
-  }
-
-  const codes=[...new Set(data.map(g=>g.gift_code))];
-
-  const {data:stock}=await db
-    .from("gift_stock")
-    .select("gift_code,gift_name,price")
-    .in("gift_code",codes);
-
-  const names={
+    const names={
     teddy:"🧸",
     admin_gift:"👑",
     skull:"💀",
@@ -950,7 +956,37 @@ async function loadMyGifts(){
     sparkles:"✨️",
     trophy:"🏆",
     basketball:"🏀",
-    banana:"🍌"
+    banana:"🍌",
+    flower:"🌷",
+    heart:"❤️",
+    party_face:"🥳",
+    cold_face:"🥶",
+    grin:"😁",
+    clown:"🤡",
+    alien:"👽",
+    ghost:"👻",
+    ogre:"👹",
+    sweat_drops:"💦",
+    bomb:"💣",
+    brain:"🧠",
+    bald_woman:"👩‍🦲",
+    wheelchair_man:"👨‍🦼",
+    tornado:"🌪",
+    thunderstorm:"🌩",
+    comet:"☄️",
+    fire:"🔥",
+    ocean:"🌊",
+    circus:"🎪",
+    mountain:"🏔",
+    house:"🏠",
+    soccer_ball:"⚽️",
+    billiards:"🎱",
+    crystal_ball:"🔮",
+    slot_machine:"🎰",
+    pedro_lazurito:"🃏 PEDRO LAZURITO",
+    chess_pawn:"♟️",
+    kite:"🪁",
+    dice:"🎲"
   };
 
   const giftsMap={};
@@ -962,10 +998,13 @@ async function loadMyGifts(){
     const info=giftsMap[gift.gift_code]||{};
     const price=Number(info.price||0);
 
-    let rarity="Обычный";
+        let rarity="Обычный";
     let rarityClass="rarity-common";
 
-    if(price>10000000){
+    if(gift.gift_code==="pedro_lazurito"){
+      rarity="Secret ⚫️";
+      rarityClass="rarity-secret";
+    }else if(price>10000000){
       rarity="Легендарный";
       rarityClass="rarity-legendary";
     }else if(price>1000000){
@@ -978,7 +1017,6 @@ async function loadMyGifts(){
       rarity="Редкий";
       rarityClass="rarity-rare";
     }
-
     const item=document.createElement("div");
     item.className="card gift-card "+rarityClass;
 
@@ -989,8 +1027,10 @@ async function loadMyGifts(){
     cover.style.padding="18px";
 
     const name=document.createElement("h2");
-    name.textContent=info.gift_name||names[gift.gift_code]||gift.gift_code;
-
+name.textContent=gift.gift_code==="pedro_lazurito"
+  ? "PEDRO LAZURITO"
+  : info.gift_name||names[gift.gift_code]||gift.gift_code;
+    
     const badge=document.createElement("div");
     badge.className="gift-rarity "+rarityClass;
     badge.textContent=rarity;
@@ -1020,6 +1060,15 @@ async function loadAuctionMyGifts(){
     return;
   }
 
+    const {data:stock, error:stockError}=await db
+    .from("gift_stock")
+    .select("gift_code,gift_name,price");
+
+  if(stockError){
+    list.textContent="Ошибка загрузки подарков: "+stockError.message;
+    return;
+  }
+
   list.replaceChildren();
 
   if(!data || data.length===0){
@@ -1036,37 +1085,38 @@ async function loadAuctionMyGifts(){
     giftsMap[g.gift_code]=g;
   });
 
-  const names={
-    teddy:"🧸",
-    admin_gift:"👑",
-    skull:"💀",
-    poop:"💩",
-    smile:"😊",
-    star:"⭐️",
-    pig:"🐷",
-    earth:"🌍",
-    angola:"🇦🇴",
-    party:"🎉",
-    lip:"🫦",
-    monkey:"🐵",
-    unicorn:"🦄",
-    medal:"🎖",
-    dynamite:"🧨",
-    balloon:"🎈",
-    sparkles:"✨️",
-    trophy:"🏆",
-    basketball:"🏀",
-    banana:"🍌"
+    const names={
+    teddy:"🧸", admin_gift:"👑",
+    skull:"💀", poop:"💩", smile:"😊", star:"⭐️",
+    pig:"🐷", earth:"🌍", angola:"🇦🇴", party:"🎉",
+    lip:"🫦", monkey:"🐵", unicorn:"🦄", medal:"🎖",
+    dynamite:"🧨", balloon:"🎈", sparkles:"✨️",
+    trophy:"🏆", basketball:"🏀", banana:"🍌",
+    flower:"🌷", heart:"❤️", party_face:"🥳",
+    cold_face:"🥶", grin:"😁", clown:"🤡",
+    alien:"👽", ghost:"👻", ogre:"👹",
+    sweat_drops:"💦", bomb:"💣", brain:"🧠",
+    bald_woman:"👩‍🦲", wheelchair_man:"👨‍🦼",
+    tornado:"🌪", thunderstorm:"🌩", comet:"☄️",
+    fire:"🔥", ocean:"🌊", circus:"🎪",
+    mountain:"🏔", house:"🏠", soccer_ball:"⚽️",
+    billiards:"🎱", crystal_ball:"🔮",
+    slot_machine:"🎰", pedro_lazurito:"🃏",
+    chess_pawn:"♟️", kite:"🪁", dice:"🎲"
   };
 
+    
   data.forEach(gift=>{
     const info=giftsMap[gift.gift_code]||{};
     const priceValue=Number(info.price||0);
 
-    let rarity="Обычный";
+        let rarity="Обычный";
     let rarityClass="rarity-common";
 
-    if(priceValue>10000000){
+    if(gift.gift_code==="pedro_lazurito"){
+      rarity="Secret ⚫️";
+      rarityClass="rarity-secret";
+    }else if(priceValue>10000000){
       rarity="Легендарный";
       rarityClass="rarity-legendary";
     }else if(priceValue>1000000){
@@ -1172,26 +1222,27 @@ async function loadAuction(){
     return;
   }
 
-  const names={
-    monkey:"🐵",
-    unicorn:"🦄",
-    medal:"🎖",
-    dynamite:"🧨",
-    balloon:"🎈",
-    sparkles:"✨️",
-    trophy:"🏆",
-    basketball:"🏀",
-    banana:"🍌",
-    teddy:"🧸 Мишка",
-    admin_gift:"👑 Админ-подарок",
-    skull:"💀 Череп",
-    poop:"💩 Кучка",
-    smile:"😊 Улыбашка",
-    star:"⭐️ Звезда",
-    pig:"🐷 Свинка",
-    earth:"🌍 Земля",
-    angola:"🇦🇴 Ангола",
-    party:"🎉 Вечеринка"
+    const names={
+    monkey:"🐵", unicorn:"🦄", medal:"🎖",
+    dynamite:"🧨", balloon:"🎈", sparkles:"✨️",
+    trophy:"🏆", basketball:"🏀", banana:"🍌",
+    teddy:"🧸 Мишка", admin_gift:"👑 Админ-подарок",
+    skull:"💀 Череп", poop:"💩 Кучка",
+    smile:"😊 Улыбашка", star:"⭐️ Звезда",
+    pig:"🐷 Свинка", earth:"🌍 Земля",
+    angola:"🇦🇴 Ангола", party:"🎉 Вечеринка",
+    lip:"🫦", flower:"🌷", heart:"❤️",
+    party_face:"🥳", cold_face:"🥶", grin:"😁",
+    clown:"🤡", alien:"👽", ghost:"👻",
+    ogre:"👹", sweat_drops:"💦", bomb:"💣",
+    brain:"🧠", bald_woman:"👩‍🦲",
+    wheelchair_man:"👨‍🦼", tornado:"🌪",
+    thunderstorm:"🌩", comet:"☄️", fire:"🔥",
+    ocean:"🌊", circus:"🎪", mountain:"🏔",
+    house:"🏠", soccer_ball:"⚽️", billiards:"🎱",
+    crystal_ball:"🔮", slot_machine:"🎰",
+    pedro_lazurito:"🃏 PEDRO LAZURITO",
+    chess_pawn:"♟️", kite:"🪁", dice:"🎲"
   };
 
   data.forEach(async auction=>{
@@ -1214,18 +1265,24 @@ const giftPrice=Number(giftInfo?.price || 0);
 let rarity="Обычный";
 let rarityClass="rarity-common";
 
-if(giftPrice>100000 && giftPrice<=500000){
-  rarity="Редкий";
-  rarityClass="rarity-rare";
-}else if(giftPrice>500000 && giftPrice<=1000000){
-  rarity="Эпический";
-  rarityClass="rarity-epic";
-}else if(giftPrice>1000000 && giftPrice<=10000000){
-  rarity="Мифический";
-  rarityClass="rarity-mythic";
+let rarity="Обычный";
+let rarityClass="rarity-common";
+
+if(gift.gift_code==="pedro_lazurito"){
+  rarity="Secret ⚫️";
+  rarityClass="rarity-secret";
 }else if(giftPrice>10000000){
   rarity="Легендарный";
   rarityClass="rarity-legendary";
+}else if(giftPrice>1000000){
+  rarity="Мифический";
+  rarityClass="rarity-mythic";
+}else if(giftPrice>500000){
+  rarity="Эпический";
+  rarityClass="rarity-epic";
+}else if(giftPrice>100000){
+  rarity="Редкий";
+  rarityClass="rarity-rare";
 }
 
 item.classList.add(rarityClass);
