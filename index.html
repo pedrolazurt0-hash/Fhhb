@@ -7,7 +7,6 @@
 <title>PEDRO LAZURITO STORE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-}
 <style>
 /* РЕДКОСТЬ ПОДАРКОВ */
 
@@ -859,7 +858,6 @@ async function loadNewGifts(){
   "soccer_ball","billiards","crystal_ball","slot_machine",
   "pedro_lazurito","chess_pawn","kite","dice"
 ])
-])
     .order("price");
 
   if(error){
@@ -899,6 +897,9 @@ if (gift.price > 100000 && gift.price <= 500000) {
 name.textContent=gift.gift_code==="pedro_lazurito"
   ? "🃏 PEDRO LAZURITO"
   : gift.gift_name;
+
+    const stock=document.createElement("p");
+stock.textContent="Осталось: "+gift.stock+" из "+(gift.gift_code==="pedro_lazurito"?1:5);
 
     stock.textContent="Осталось: "+gift.stock+" из "+(gift.gift_code==="pedro_lazurito"?1:5);
     const price=document.createElement("p");
@@ -989,6 +990,15 @@ async function loadMyGifts(){
     dice:"🎲"
   };
 
+  const {data:stock, error:stockError}=await db
+  .from("gift_stock")
+  .select("gift_code,gift_name,price");
+
+if(stockError){
+  list.textContent="Ошибка загрузки подарков: "+stockError.message;
+  return;
+}
+
   const giftsMap={};
   (stock||[]).forEach(g=>{
     giftsMap[g.gift_code]=g;
@@ -1076,10 +1086,7 @@ async function loadAuctionMyGifts(){
     return;
   }
 
-  const {data:stock}=await db
-    .from("gift_stock")
-    .select("gift_code,gift_name,price");
-
+  
   const giftsMap={};
   (stock||[]).forEach(g=>{
     giftsMap[g.gift_code]=g;
@@ -1262,8 +1269,6 @@ const {data:giftInfo}=await db
 
 const giftPrice=Number(giftInfo?.price || 0);
 
-let rarity="Обычный";
-let rarityClass="rarity-common";
 
 let rarity="Обычный";
 let rarityClass="rarity-common";
