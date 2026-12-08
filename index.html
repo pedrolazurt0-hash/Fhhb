@@ -9,6 +9,64 @@
 
 <style>
 
+  #wanderingCat {
+  position: fixed;
+  bottom: 20%;
+  left: 0;
+  font-size: 48px;
+  z-index: 9999;
+  cursor: pointer;
+  animation: catTravel 15s linear infinite alternate;
+  user-select: none;
+}
+
+@keyframes catTravel {
+  from {
+    left: 0;
+    transform: scaleX(1);
+  }
+  to {
+    left: calc(100vw - 60px);
+    transform: scaleX(1);
+  }
+}
+
+  /* Белый котик */
+#whiteCat {
+  font-size: 75px;
+  width: fit-content;
+  margin: 20px auto;
+  cursor: pointer;
+  animation: catBounce 0.8s infinite ease-in-out;
+  user-select: none;
+  transition: transform 0.3s;
+}
+
+#whiteCat:hover {
+  transform: scale(1.15);
+}
+
+@keyframes catBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.pet-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.pet-tabs button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+}
+
   /* ЗАКРЕПЛЁННАЯ ВЕРХНЯЯ НАВИГАЦИЯ */
 .top-navigation {
   position: sticky;
@@ -150,6 +208,9 @@ button:disabled{opacity:.5}
 </section>
 
 <div id="game" class="hidden">
+  <div id="wanderingCat" onclick="petCat()" title="Нажми на котика — получи 10 монет!">
+  🐈
+  </div>
   <section class="card page-section" id="questsPage">
   <h2>🎯 Ежедневные квесты</h2>
   <p>Выполняй задания каждый день и получай монеты!</p>
@@ -339,9 +400,38 @@ button:disabled{opacity:.5}
 
 
 <section class="card page-section" id="petsPage">
-<h2>🐱 Питомец</h2>
-<p>Погладь своего котика!</p>
-<button onclick="petCat()">Погладить котика</button>
+
+  <h2>🐾 Мои питомцы</h2>
+
+  <div class="pet-tabs">
+    <button onclick="switchPetTab('pet')">🐱 Питомец</button>
+    <button onclick="switchPetTab('collection')">📚 Коллекция</button>
+  </div>
+
+  <div id="petTab">
+    <h3 id="catName">Белый кот</h3>
+
+    <div id="whiteCat" onclick="petCat()">
+      🤍🐱
+    </div>
+
+    <p>Редкость: Обычный</p>
+    <p>Способность: +10 монет за нажатие</p>
+
+    <p>❤️ Жизни: <span id="catLives">10</span>/10</p>
+
+    <button onclick="feedCat()">🍖 Покормить — 1000 монет</button>
+
+    <p id="catMessage">Погладь котика!</p>
+  </div>
+
+  <div id="collectionTab" class="hidden">
+    <h3>📚 Коллекция питомцев</h3>
+    <div id="petCollection">
+      <p>🐱 Белый кот — Обычный</p>
+    </div>
+  </div>
+
 </section>
 
 <section class="card">
@@ -1369,10 +1459,44 @@ item.classList.add(rarityClass);
   });
 }
   
+function switchPetTab(tab){
+  document.getElementById("petTab").classList.toggle("hidden",tab!=="pet");
+  document.getElementById("collectionTab").classList.toggle("hidden",tab!=="collection");
+}
+
 async function petCat(){
   const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
-  if(error){say(error.message);return;}
-  say("Мяу! Ты погладил котика 🐱");
+
+  if(error){
+    say(error.message);
+    return;
+  }
+
+  if(!data.success){
+    say(data.message);
+    return;
+  }
+
+  document.getElementById("catLives").textContent=data.lives;
+  say("Мяу! +10 монет! 🐱");
+  await loadProfile();
+}
+
+async function feedCat(){
+  const {data,error}=await db.rpc("cat_action",{p_action:"feed"});
+
+  if(error){
+    say(error.message);
+    return;
+  }
+
+  if(!data.success){
+    say(data.message);
+    return;
+  }
+
+  document.getElementById("catLives").textContent=data.lives;
+  say("Котик покушал! ❤️ +1 жизнь");
   await loadProfile();
 }
 
