@@ -1669,10 +1669,10 @@ function switchPetTab(tab){
   document.getElementById("collectionTab").classList.toggle("hidden",tab!=="collection");
 }
 
-async function petCat(){
   function toggleWanderingCat(){
   const cat = document.getElementById("wanderingCat");
   const button = document.getElementById("catVisibilityButton");
+  if (!cat || !button) return;
 
   cat.classList.toggle("hidden");
 
@@ -1680,6 +1680,9 @@ async function petCat(){
     ? "🐾 Показать бегущего котика"
     : "🙈 Скрыть бегущего котика";
   }
+
+async function petCat(){
+  
   const {data,error}=await db.rpc("cat_action",{p_action:"pet"});
 
   if(error){
