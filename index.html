@@ -9,6 +9,134 @@
 
 <style>
 
+
+@keyframes legWalk {
+  from { transform: rotate(-25deg); }
+  to { transform: rotate(25deg); }
+}
+
+@keyframes tailWag {
+  from { transform: rotate(-35deg); }
+  to { transform: rotate(15deg); }
+}
+
+  /* Мультяшный котик */
+.cartoonCat {
+  position: relative;
+  width: 130px;
+  height: 110px;
+  animation: catBounce 0.35s infinite alternate;
+}
+
+.catBody {
+  position: absolute;
+  width: 75px;
+  height: 43px;
+  background: white;
+  border: 3px solid #bbb;
+  border-radius: 50%;
+  left: 30px;
+  top: 48px;
+}
+
+.catHead {
+  position: absolute;
+  width: 62px;
+  height: 58px;
+  background: white;
+  border: 3px solid #bbb;
+  border-radius: 50%;
+  left: 58px;
+  top: 12px;
+  z-index: 3;
+}
+
+.catEar {
+  position: absolute;
+  width: 22px;
+  height: 27px;
+  background: #ffb6c1;
+  border: 3px solid white;
+  border-radius: 70% 70% 20% 20%;
+  top: -13px;
+}
+
+.catEar.left { left: 3px; }
+.catEar.right { right: 3px; }
+
+.catEye {
+  position: absolute;
+  width: 9px;
+  height: 13px;
+  background: #263b65;
+  border-radius: 50%;
+  top: 23px;
+}
+
+.catEye.left { left: 15px; }
+.catEye.right { right: 15px; }
+
+.catNose {
+  position: absolute;
+  width: 9px;
+  height: 7px;
+  background: pink;
+  border-radius: 50%;
+  left: 26px;
+  top: 38px;
+}
+
+.catSmile {
+  position: absolute;
+  width: 13px;
+  height: 7px;
+  border-bottom: 2px solid #555;
+  border-radius: 50%;
+  left: 24px;
+  top: 43px;
+}
+
+.catLeg {
+  position: absolute;
+  width: 13px;
+  height: 30px;
+  background: white;
+  border: 3px solid #bbb;
+  border-radius: 10px;
+  top: 72px;
+  transform-origin: top center;
+  z-index: 2;
+}
+
+.leg1 { left: 35px; animation: legWalk 0.35s infinite alternate; }
+.leg2 { left: 53px; animation: legWalk 0.35s infinite alternate-reverse; }
+.leg3 { left: 83px; animation: legWalk 0.35s infinite alternate-reverse; }
+.leg4 { left: 101px; animation: legWalk 0.35s infinite alternate; }
+
+.catTail {
+  position: absolute;
+  width: 35px;
+  height: 35px;
+  border: 8px solid white;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  left: 3px;
+  top: 35px;
+  animation: tailWag 0.5s infinite alternate;
+}
+
+.catCollar {
+  position: absolute;
+  width: 27px;
+  height: 7px;
+  background: #ff526d;
+  border-radius: 8px;
+  left: 70px;
+  top: 67px;
+  z-index: 4;
+}
+  
   #wanderingCat {
   position: fixed;
   bottom: 20%;
@@ -26,7 +154,7 @@
     transform: scaleX(1);
   }
   to {
-    left: calc(100vw - 60px);
+    left: calc(100vw - 130px);
     transform: scaleX(1);
   }
 }
@@ -207,10 +335,26 @@ button:disabled{opacity:.5}
 <p class="small">Если регистрация требует подтверждения почты, подтверди её и затем войди.</p>
 </section>
 
-<div id="game" class="hidden">
-  <div id="wanderingCat" onclick="petCat()" title="Нажми на котика — получи 10 монет!">
-  🐈
+<div id="wanderingCat" onclick="petCat()" title="Нажми на котика — получи 10 монет!">
+  <div class="cartoonCat">
+    <div class="catTail"></div>
+    <div class="catBody"></div>
+    <div class="catHead">
+      <div class="catEar left"></div>
+      <div class="catEar right"></div>
+      <div class="catEye left"></div>
+      <div class="catEye right"></div>
+      <div class="catNose"></div>
+      <div class="catSmile"></div>
+    </div>
+    <div class="catLeg leg1"></div>
+    <div class="catLeg leg2"></div>
+    <div class="catLeg leg3"></div>
+    <div class="catLeg leg4"></div>
+    <div class="catCollar"></div>
   </div>
+</div>
+  
   <section class="card page-section" id="questsPage">
   <h2>🎯 Ежедневные квесты</h2>
   <p>Выполняй задания каждый день и получай монеты!</p>
@@ -352,6 +496,7 @@ button:disabled{opacity:.5}
       z-index: 3;
     }
   </style>
+      
    </section>
 
 
