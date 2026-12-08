@@ -8,6 +8,41 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+
+  /* ЗАКРЕПЛЁННАЯ ВЕРХНЯЯ НАВИГАЦИЯ */
+.top-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 9999;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 12px;
+  background: #111827;
+  border-bottom: 2px solid #444;
+  scrollbar-width: none;
+}
+
+.top-navigation::-webkit-scrollbar {
+  display: none;
+}
+
+.top-navigation button {
+  flex-shrink: 0;
+  padding: 11px 15px;
+  border-radius: 12px;
+  border: 1px solid #555;
+  background: #252525;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.top-navigation button.active {
+  background: #7c3aed;
+  border-color: #a78bfa;
+}
 /* РЕДКОСТЬ ПОДАРКОВ */
 
 .rarity-common {
@@ -86,6 +121,17 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
+  <nav class="top-navigation">
+<nav class="top-navigation">
+  <button onclick="showPage('home')">🏠 Главная</button>
+  <button onclick="showPage('giftsPage')">🎁 Подарки</button>
+  <button onclick="showPage('auctionPage')">🔨 Аукцион</button>
+  <button onclick="showPage('wheelPage')">🎡 Колесо фортуны</button>
+  <button onclick="showPage('petsPage')">🐱 Питомцы</button>
+  <button onclick="showPage('profilePage')">👤 Профиль</button>
+  <button onclick="showPage('friendsPage')">👥 Друзья</button>
+  <button onclick="showPage('questsPage')">🎯 Ежедневные квесты</button>
+</nav>
 <header>
 <h1>🐷 PEDRO LAZURITO STORE</h1>
 <div class="small">ИГРА • МАГАЗИН • ПОДАРКИ</div>
@@ -105,17 +151,6 @@ button:disabled{opacity:.5}
 </section>
 
 <div id="game" class="hidden">
-  <nav class="card" id="mainMenu">
-  <h2>🐷 Главное меню</h2>
-  <button onclick="showPage('home')">🏠 Главная</button>
-  <button onclick="showPage('giftsPage')">🎁 Подарки</button>
-  <button onclick="showPage('auctionPage')">🔨 Аукцион</button>
-  <button onclick="showPage('wheelPage')">🎡 Колесо фортуны</button>
-  <button onclick="showPage('petsPage')">🐱 Питомцы</button>
-  <button onclick="showPage('profilePage')">👤 Профиль</button>
-  <button onclick="showPage('friendsPage')">👥 Друзья</button>
-  <button onclick="showPage('questsPage')">🎯 Ежедневные квесты</button>
-  </nav>
   <section class="card page-section" id="questsPage">
   <h2>🎯 Ежедневные квесты</h2>
   <p>Выполняй задания каждый день и получай монеты!</p>
