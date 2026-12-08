@@ -19,129 +19,166 @@
   from { transform: rotate(-35deg); }
   to { transform: rotate(15deg); }
 }
-
-  /* Мультяшный котик */
+  
+/* Красивый мультяшный белый котик */
 .cartoonCat {
   position: relative;
-  width: 130px;
-  height: 110px;
+  width: 160px;
+  height: 130px;
   animation: catBounce 0.35s infinite alternate;
+  filter: drop-shadow(0 5px 3px #0002);
 }
 
 .catBody {
   position: absolute;
-  width: 75px;
-  height: 43px;
-  background: white;
-  border: 3px solid #bbb;
+  width: 88px;
+  height: 53px;
+  background: linear-gradient(145deg, #fff, #e9f2ff);
+  border: 3px solid #c5d5e8;
   border-radius: 50%;
   left: 30px;
-  top: 48px;
+  top: 55px;
+  z-index: 1;
 }
 
 .catHead {
   position: absolute;
-  width: 62px;
-  height: 58px;
-  background: white;
-  border: 3px solid #bbb;
-  border-radius: 50%;
-  left: 58px;
-  top: 12px;
+  width: 82px;
+  height: 76px;
+  background: linear-gradient(145deg, #fff, #edf5ff);
+  border: 3px solid #c5d5e8;
+  border-radius: 48% 48% 45% 45%;
+  left: 67px;
+  top: 8px;
   z-index: 3;
 }
 
 .catEar {
   position: absolute;
-  width: 22px;
-  height: 27px;
-  background: #ffb6c1;
-  border: 3px solid white;
-  border-radius: 70% 70% 20% 20%;
-  top: -13px;
+  width: 29px;
+  height: 36px;
+  background: #ffb6cb;
+  border: 4px solid #fff;
+  border-radius: 75% 75% 25% 25%;
+  top: -19px;
 }
 
-.catEar.left { left: 3px; }
-.catEar.right { right: 3px; }
+.catEar.left { left: 5px; transform: rotate(-15deg); }
+.catEar.right { right: 5px; transform: rotate(15deg); }
 
 .catEye {
   position: absolute;
-  width: 9px;
-  height: 13px;
-  background: #263b65;
+  width: 13px;
+  height: 18px;
+  background: #258bd5;
   border-radius: 50%;
-  top: 23px;
+  top: 29px;
+  box-shadow: inset 3px 2px 0 white;
 }
 
-.catEye.left { left: 15px; }
-.catEye.right { right: 15px; }
+.catEye.left { left: 18px; }
+.catEye.right { right: 18px; }
 
 .catNose {
   position: absolute;
-  width: 9px;
-  height: 7px;
-  background: pink;
+  width: 11px;
+  height: 8px;
+  background: #ff8eae;
   border-radius: 50%;
-  left: 26px;
-  top: 38px;
+  left: 32px;
+  top: 49px;
 }
 
 .catSmile {
   position: absolute;
-  width: 13px;
-  height: 7px;
-  border-bottom: 2px solid #555;
+  width: 18px;
+  height: 9px;
+  border-bottom: 3px solid #a56d79;
   border-radius: 50%;
-  left: 24px;
-  top: 43px;
+  left: 29px;
+  top: 53px;
 }
+
+.catHead::before,
+.catHead::after {
+  content: "";
+  position: absolute;
+  width: 15px;
+  height: 9px;
+  background: #ffb7c8;
+  border-radius: 50%;
+  top: 48px;
+}
+
+.catHead::before { left: 7px; }
+.catHead::after { right: 7px; }
 
 .catLeg {
   position: absolute;
-  width: 13px;
-  height: 30px;
-  background: white;
-  border: 3px solid #bbb;
-  border-radius: 10px;
-  top: 72px;
+  width: 17px;
+  height: 31px;
+  background: linear-gradient(90deg, #fff, #e5efff);
+  border: 3px solid #c5d5e8;
+  border-radius: 12px;
+  top: 87px;
   transform-origin: top center;
   z-index: 2;
 }
 
 .leg1 { left: 35px; animation: legWalk 0.22s infinite alternate; }
-.leg2 { left: 53px; animation: legWalk 0.22s infinite alternate-reverse; }
-.leg3 { left: 83px; animation: legWalk 0.22s infinite alternate; }
-.leg4 { left: 101px; animation: legWalk 0.22s infinite alternate-reverse; }
+.leg2 { left: 55px; animation: legWalk 0.22s infinite alternate-reverse; }
+.leg3 { left: 91px; animation: legWalk 0.22s infinite alternate; }
+.leg4 { left: 111px; animation: legWalk 0.22s infinite alternate-reverse; }
+
 .catTail {
   position: absolute;
-  width: 35px;
-  height: 35px;
-  border: 8px solid white;
+  width: 39px;
+  height: 43px;
+  border: 9px solid white;
   border-right-color: transparent;
   border-bottom-color: transparent;
   border-radius: 50%;
-  left: 3px;
-  top: 35px;
+  left: 1px;
+  top: 42px;
   animation: tailWag 0.5s infinite alternate;
+  z-index: 0;
 }
 
 .catCollar {
   position: absolute;
-  width: 27px;
-  height: 7px;
-  background: #ff526d;
-  border-radius: 8px;
-  left: 70px;
-  top: 67px;
+  width: 34px;
+  height: 9px;
+  background: linear-gradient(90deg, #ff416c, #ff7895);
+  border-radius: 10px;
+  left: 91px;
+  top: 77px;
   z-index: 4;
 }
-  
+
+.catCollar::after {
+  content: "♥";
+  position: absolute;
+  color: #ffd84d;
+  font-size: 15px;
+  left: 11px;
+  top: -12px;
+}
+
+  #whiteCat {
+  width: 160px;
+  height: 150px;
+  margin: 20px auto;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  }
+
   #wanderingCat {
   position: fixed;
   bottom: 20%;
   left: 0;
-  width: 130px;
-  height: 110px;
+  width: 160px;
+  height: 150px;
   z-index: 9999;
   cursor: pointer;
   animation: catTravel 15s linear infinite;
@@ -556,7 +593,23 @@ button:disabled{opacity:.5}
     <h3 id="catName">Белый кот</h3>
 
     <div id="whiteCat" onclick="petCat()">
-      🤍🐱
+  <div class="cartoonCat">
+    <div class="catTail"></div>
+    <div class="catBody"></div>
+    <div class="catHead">
+      <div class="catEar left"></div>
+      <div class="catEar right"></div>
+      <div class="catEye left"></div>
+      <div class="catEye right"></div>
+      <div class="catNose"></div>
+      <div class="catSmile"></div>
+    </div>
+    <div class="catLeg leg1"></div>
+    <div class="catLeg leg2"></div>
+    <div class="catLeg leg3"></div>
+    <div class="catLeg leg4"></div>
+    <div class="catCollar"></div>
+  </div>
     </div>
 
     <p>Редкость: Обычный</p>
