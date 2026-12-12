@@ -1,102 +1,871 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PEDRO LAZURITO STORE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff4fa;color:#66536f;font-family:Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff4fa;color:#66536f;font-family:Arial,sans-serif;padding-bottom:85px}
 header{text-align:center;padding:22px;background:linear-gradient(135deg,#ffd9eb,#dceeff);border-bottom:2px solid #f4c6df}
-h1,h2{color:#b46c9d}h1{font-size:26px;margin:5px}main{max-width:760px;margin:auto;padding:14px}
-.card{background:#fffafd;border:2px solid #f3d4e8;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 18px #dcb9d855}
+h1,h2{color:#b46c9d}h1{font-size:26px;margin:5px}
+main{max-width:760px;margin:auto;padding:14px}
+.card{background:#fffafd;border:2px solid #f3d4e8;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 6px 18px #dcb9b855}
 input{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid #e8cce4;font-size:16px}
 button{background:linear-gradient(135deg,#ffd5e6,#d9eaff);color:#795c82;border:0;border-radius:14px;padding:11px 14px;margin:4px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}.secondary{background:#dcd4f2}.hidden{display:none!important}.small{color:#a18ca9;font-size:13px}
-#message{padding:10px;color:#b46c9d;white-space:pre-wrap}.top-navigation{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#111827}
-.top-navigation button{white-space:nowrap;flex-shrink:0;background:#252525;color:white;border:1px solid #555}.top-navigation button.active{background:#7c3aed}
-.page-section{animation:appear .25s ease}.page-section h2{text-align:center;border-bottom:2px dashed #f2c9df;padding-bottom:8px}
-.rarity-common{border:2px solid #aaa;background:#343434;color:#fff}.rarity-rare{border:2px solid #299fff;background:#102d4a;color:#fff}
-.rarity-epic{border:2px solid #ad55ff;background:#35134f;color:#fff}.rarity-mythic{border:2px solid #ff4444;background:#501515;color:#fff}
-.rarity-legendary{border:2px solid #e6ad24;background:#503a0d;color:#fff}.rarity-secret{border:2px solid #555;background:#080808;color:#fff}
-.pet-tabs{display:flex;gap:8px}.pet-tabs button{flex:1}
+button:disabled{opacity:.5}
+.secondary{background:#dcd4f2}
+.hidden{display:none!important}
+.small{color:#a18ca9;font-size:13px}
+#message{padding:10px;color:#b46c9d;white-space:pre-wrap}
+.top-navigation{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:10px;background:#111827}
+.top-navigation button{white-space:nowrap;flex-shrink:0;background:#252525;color:white;border:1px solid #555}
+.top-navigation button.active{background:#7c3aed}
+.page-section{animation:appear .25s ease}
+.page-section h2{text-align:center;border-bottom:2px dashed #f2c9df;padding-bottom:8px}
+.rarity-common{border:2px solid #aaa;background:#343434;color:#fff}
+.rarity-rare{border:2px solid #299fff;background:#102d4a;color:#fff}
+.rarity-epic{border:2px solid #ad55ff;background:#35134f;color:#fff}
+.rarity-mythic{border:2px solid #ff4444;background:#501515;color:#fff}
+.rarity-legendary{border:2px solid #e6ad24;background:#503a0d;color:#fff}
+.rarity-secret{border:2px solid #555;background:#080808;color:#fff}
+.pet-tabs{display:flex;gap:8px}
+.pet-tabs button{flex:1}
 #whiteCat{font-size:85px;text-align:center;padding:18px;cursor:pointer;animation:bob .5s infinite alternate}
-@keyframes bob{to{transform:translateY(-8px)}}@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes bob{to{transform:translateY(-8px)}}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 .wheel{width:230px;height:230px;margin:25px auto;border:7px solid #f3c75e;border-radius:50%;background:conic-gradient(#e8b94f 0 180deg,#8053a6 180deg 288deg,#d95b58 288deg 342deg,#4b9b75 342deg);display:grid;place-items:center;transition:transform 4s cubic-bezier(.12,.75,.15,1);font-size:30px}
-.progress{height:12px;background:#f0ddeb;border-radius:20px;overflow:hidden}.progress>i{display:block;height:100%;background:#b46c9d}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
-</style></head>
+.progress{height:12px;background:#f0ddeb;border-radius:20px;overflow:hidden}
+.progress>i{display:block;height:100%;background:#b46c9d;transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+#christmasBottom{
+ position:fixed;z-index:9999;bottom:10px;left:50%;
+ transform:translateX(-50%);width:min(94%,440px);
+ padding:15px;border:2px solid #e8c66a;border-radius:18px;
+ color:white;font-size:16px;
+ background:linear-gradient(120deg,#14532d,#166534,#991b1b);
+ box-shadow:0 4px 20px #0005;
+}
+#christmasPassPage{border:2px solid #d6b65e;background:linear-gradient(160deg,#fffdf3,#e9fff0)}
+#christmasPassPage h2{color:#176b3a}
+.pass-task{background:#fff;border:1px solid #d8e9d7;border-radius:14px;padding:13px;margin:10px 0}
+.pass-level{border:2px solid #e6d9a8;background:linear-gradient(135deg,#fffdf3,#f1fff1)}
+.pass-level h3{color:#986b25}
+.pass-level button{background:linear-gradient(120deg,#e9d28a,#c9edce)}
+</style>
+</head>
 <body>
+
 <nav class="top-navigation" id="nav">
-<button data-page="home">🏠 Главная</button><button data-page="giftsPage">🎁 Подарки</button><button data-page="auctionPage">🔨 Аукцион</button>
-<button data-page="wheelPage">🎡 Колесо</button><button data-page="petsPage">🐱 Питомцы</button><button data-page="profilePage">👤 Профиль</button>
-<button data-page="friendsPage">👥 Друзья</button><button data-page="questsPage">🎯 Квесты</button><button data-page="christmasPassPage">🎄 Christmas Pass</button>
+<button data-page="home">🏠 Главная</button>
+<button data-page="giftsPage">🎁 Подарки</button>
+<button data-page="auctionPage">🔨 Аукцион</button>
+<button data-page="wheelPage">🎡 Колесо</button>
+<button data-page="petsPage">🐱 Питомцы</button>
+<button data-page="profilePage">👤 Профиль</button>
+<button data-page="friendsPage">👥 Друзья</button>
+<button data-page="questsPage">🎯 Квесты</button>
+<button data-page="christmasPassPage">🎄 Christmas Pass</button>
 </nav>
-<header><h1>🐷 PEDRO LAZURITO STORE</h1><div class="small">ИГРА • МАГАЗИН • ПОДАРКИ</div><div>💎 Гемы: <b id="gems">0</b>　🪙 Монеты: <b id="coinsTop">0</b></div></header>
-<main><div id="message" role="status"></div>
-<section class="card" id="auth"><h2>Вход в аккаунт</h2><input id="email" type="email" placeholder="Твоя почта" autocomplete="email"><input id="password" type="password" placeholder="Пароль" autocomplete="current-password"><input id="nickname" placeholder="Твой игровой ник"><button id="registerBtn">Регистрация</button><button class="secondary" id="loginBtn">Войти</button><p class="small">Если требуется подтверждение почты, подтверди адрес и затем войди.</p></section>
+
+<header>
+<h1>🐷 PEDRO LAZURITO STORE</h1>
+<div class="small">ИГРА • МАГАЗИН • ПОДАРКИ</div>
+<div>💎 Гемы: <b id="gems">0</b>　🪙 Монеты: <b id="coinsTop">0</b></div>
+</header>
+
+<main>
+<div id="message" role="status"></div>
+
+<section class="card" id="auth">
+<h2>Вход в аккаунт</h2>
+<input id="email" type="email" placeholder="Твоя почта" autocomplete="email">
+<input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+<input id="nickname" placeholder="Твой игровой ник">
+<button id="registerBtn">Регистрация</button>
+<button class="secondary" id="loginBtn">Войти</button>
+<p class="small">Если требуется подтверждение почты, подтверди адрес и затем войди.</p>
+</section>
+
 <div id="game" class="hidden">
-<section class="card page-section" id="home"><h2>🏠 Главная</h2><h3>🐷 Добро пожаловать в PEDRO LAZURITO STORE!</h3><p>Выбирай раздел в меню. Нажми на котика в разделе питомцев, чтобы погладить его.</p></section>
-<section class="card page-section hidden" id="profilePage"><h2>👤 Твой профиль</h2><p>Игрок: <b id="playerName"></b> <span id="pigBadge"></span></p><p>Баланс: <b id="coins">0</b> 🪙</p><p>Гемы: <b id="profileGems">0</b> 💎</p><p>Звание: <b id="title">Игрок</b></p><p>Котик: <b id="catLives">10</b>/10 ❤️</p><button class="secondary" id="logoutBtn">Выйти</button></section>
-<section class="card page-section hidden" id="giftsPage"><h2>🎁 Магазин подарков</h2><div class="row"><button data-gift-tab="old">🧸 Старые</button><button data-gift-tab="new">✨ Новые</button><button data-gift-tab="mine">🎁 Мои</button></div><div id="oldGifts"><button data-buy="teddy">🧸 Мишка</button><button data-buy="admin_gift">👑 Админ-подарок</button></div><div id="newGifts" class="hidden"><div id="newGiftList">Загрузка...</div></div><div id="myGifts" class="hidden"><div id="myGiftList">Мои подарки</div></div></section>
-<section class="card page-section hidden" id="auctionPage"><h2>🔨 Аукцион подарков</h2><h3>🎁 Выставить подарок</h3><div id="auctionMyGifts">Загрузка...</div><h3>🛒 Объявления</h3><button id="refreshAuction">Обновить</button><div id="auctionList">Загрузка...</div></section>
-<section class="card page-section hidden" id="wheelPage"><h2>🎡 Колесо удачи</h2><div class="wheel" id="wheel">🐷</div><button id="spinBtn">Крутить — 1000 монет</button><p id="wheelResult" class="small">Удачи!</p></section>
-<section class="card page-section hidden" id="petsPage"><h2>🐾 Мои питомцы</h2><div class="pet-tabs"><button data-pet-tab="pet">🐱 Питомец</button><button data-pet-tab="collection">📚 Коллекция</button></div><div id="petTab"><h3 id="catName">Белый кот</h3><div id="whiteCat" title="Погладить котика">🐈</div><p>Редкость: Обычный · Способность: +10 монет за нажатие</p><p>❤️ Жизни: <span id="petLives">10</span>/10</p><button id="feedCat">🍖 Покормить — 1000 монет</button><button class="secondary" id="toggleCat">🙈 Скрыть бегущего котика</button><p id="catMessage">Погладь котика!</p></div><div id="collectionTab" class="hidden"><h3>📚 Коллекция питомцев</h3><div id="petCollection">🐱 Белый кот — Обычный</div></div></section>
-<section class="card page-section hidden" id="friendsPage"><h2>👥 Мои друзья</h2><input id="friendName" placeholder="Ник друга"><button id="addFriend">Добавить друга</button><button class="secondary" id="refreshFriends">Обновить список</button><div id="friendsList">Твои друзья появятся здесь.</div><div id="friendProfile" class="hidden"></div></section>
-<section class="card page-section hidden" id="questsPage"><h2>🎯 Ежедневные квесты</h2><p>Выполняй задания и получай награды!</p><div id="dailyQuestsContent">Загрузка...</div></section>
-<section class="card page-section hidden" id="christmasPassPage"><h2>🎄 Рождественский Pass</h2><p>Уровень: <b id="passLevel">1</b> · XP: <b id="passXp">0</b> · 💎 Гемы: <b id="passGems">0</b></p><div class="progress"><i id="passProgress" style="width:0%"></i></div><div id="passContent">Загрузка...</div><p class="small">Награды выдаются только серверной функцией, если она настроена.</p></section>
-<section class="card"><h2>🎟️ Промокод</h2><input id="promo" placeholder="Введи промокод"><button id="redeemPromo">Активировать</button><p class="small">Промокоды и награды проверяются на сервере.</p></section>
-<section class="card hidden" id="admin"><h2>🛠️ Админ-панель ⭐️</h2><h3>💰 Монеты</h3><input id="targetUser" placeholder="ID игрока"><input id="coinAmount" type="number" min="1" step="1" placeholder="Количество монет"><button id="giveCoins">Выдать</button><button id="takeCoins">Забрать</button><h3>🎁 Подарок</h3><input id="giftTargetUser" placeholder="ID получателя"><input id="giftCode" placeholder="Код подарка"><button id="adminGiveGift">Выдать подарок</button><h3>🔒 Блокировка</h3><input id="blockUser" placeholder="ID игрока"><button id="blockOn">Заблокировать</button><button class="secondary" id="blockOff">Разблокировать</button></section>
-</div></main>
+
+<section class="card page-section" id="home">
+<h2>🏠 Главная</h2>
+<h3>🐷 Добро пожаловать в PEDRO LAZURITO STORE!</h3>
+<p>Выбирай раздел в меню. Нажми на котика в разделе питомцев, чтобы погладить его.</p>
+</section>
+
+<section class="card page-section hidden" id="profilePage">
+<h2>👤 Твой профиль</h2>
+<p>Игрок: <b id="playerName"></b> <span id="pigBadge"></span></p>
+<p>Баланс: <b id="coins">0</b> 🪙</p>
+<p>Гемы: <b id="profileGems">0</b> 💎</p>
+<p>Звание: <b id="title">Игрок</b></p>
+<p>Котик: <b id="catLives">10</b>/10 ❤️</p>
+<button class="secondary" id="logoutBtn">Выйти</button>
+</section>
+
+<section class="card page-section hidden" id="giftsPage">
+<h2>🎁 Магазин подарков</h2>
+<div class="row">
+<button data-gift-tab="old">🧸 Старые</button>
+<button data-gift-tab="new">✨ Новые</button>
+<button data-gift-tab="mine">🎁 Мои</button>
+</div>
+<div id="oldGifts">
+<button data-buy="teddy">🧸 Мишка</button>
+<button data-buy="admin_gift">👑 Админ-подарок</button>
+</div>
+<div id="newGifts" class="hidden"><div id="newGiftList">Загрузка...</div></div>
+<div id="myGifts" class="hidden"><div id="myGiftList">Мои подарки</div></div>
+</section>
+
+<section class="card page-section hidden" id="auctionPage">
+<h2>🔨 Аукцион подарков</h2>
+<h3>🎁 Выставить подарок</h3>
+<div id="auctionMyGifts">Загрузка...</div>
+<h3>🛒 Объявления</h3>
+<button id="refreshAuction">Обновить</button>
+<div id="auctionList">Загрузка...</div>
+</section>
+
+<section class="card page-section hidden" id="wheelPage">
+<h2>🎡 Колесо удачи</h2>
+<div class="wheel" id="wheel">🐷</div>
+<button id="spinBtn">Крутить — 1000 монет</button>
+<p id="wheelResult" class="small">Удачи!</p>
+</section>
+
+<section class="card page-section hidden" id="petsPage">
+<h2>🐾 Мои питомцы</h2>
+<div class="pet-tabs">
+<button data-pet-tab="pet">🐱 Питомец</button>
+<button data-pet-tab="collection">📚 Коллекция</button>
+</div>
+<div id="petTab">
+<h3 id="catName">Белый кот</h3>
+<div id="whiteCat" title="Погладить котика">🐈</div>
+<p>Редкость: Обычный · Способность: +10 монет за нажатие</p>
+<p>❤️ Жизни: <span id="petLives">10</span>/10</p>
+<button id="feedCat">🍖 Покормить — 1000 монет</button>
+<button class="secondary" id="toggleCat">🙈 Скрыть бегущего котика</button>
+<p id="catMessage">Погладь котика!</p>
+</div>
+<div id="collectionTab" class="hidden">
+<h3>📚 Коллекция питомцев</h3>
+<div id="petCollection">🐱 Белый кот — Обычный</div>
+</div>
+</section>
+
+<section class="card page-section hidden" id="friendsPage">
+<h2>👥 Мои друзья</h2>
+<input id="friendName" placeholder="Ник друга">
+<button id="addFriend">Добавить друга</button>
+<button class="secondary" id="refreshFriends">Обновить список</button>
+<div id="friendsList">Твои друзья появятся здесь.</div>
+<div id="friendProfile" class="hidden"></div>
+</section>
+
+<section class="card page-section hidden" id="questsPage">
+<h2>🎯 Ежедневные квесты</h2>
+<p>Выполняй задания и получай награды!</p>
+<div id="dailyQuestsContent">Загрузка...</div>
+</section>
+
+<section class="card page-section hidden" id="christmasPassPage">
+<h2>🎄 РОЖДЕСТВЕНСКИЙ PASS 🎄</h2>
+<p>Уровень: <b id="passLevel">0</b> / 30</p>
+<p>Опыт: <b id="passXp">0</b> / 30000 XP</p>
+<p>💎 Гемы: <b id="passGems">0</b></p>
+<div class="progress"><i id="passProgress" style="width:0%"></i></div>
+<div id="passContent">Загрузка...</div>
+</section>
+
+<section class="card">
+<h2>🎟️ Промокод</h2>
+<input id="promo" placeholder="Введи промокод">
+<button id="redeemPromo">Активировать</button>
+<p class="small">Промокоды и награды проверяются на сервере.</p>
+</section>
+
+<section class="card hidden" id="admin">
+<h2>🛠️ Админ-панель ⭐️</h2>
+<h3>💰 Монеты</h3>
+<input id="targetUser" placeholder="ID игрока">
+<input id="coinAmount" type="number" min="1" step="1" placeholder="Количество монет">
+<button id="giveCoins">Выдать</button>
+<button id="takeCoins">Забрать</button>
+<h3>🎁 Подарок</h3>
+<input id="giftTargetUser" placeholder="ID получателя">
+<input id="giftCode" placeholder="Код подарка">
+<button id="adminGiveGift">Выдать подарок</button>
+<h3>🔒 Блокировка</h3>
+<input id="blockUser" placeholder="ID игрока">
+<button id="blockOn">Заблокировать</button>
+<button class="secondary" id="blockOff">Разблокировать</button>
+</section>
+
+</div>
+</main>
+
+<button id="christmasBottom">🎄 РОЖДЕСТВО PASS 🎁</button>
+
 <script>
 'use strict';
+
 const SUPABASE_URL="https://lefibwyzndykzllqnmko.supabase.co";
-const SUPABASE_KEY="sb_publishable_EvqaDGhmnTAxosdS2zZVjA_6QrWss7-";
+const SUPABASE_KEY="sb_publishable_EvqaDGhmnTAxosdS2ZVjA_6QrWss7-";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser=null,profile=null,trackTimer=null,catVisible=true;
 const $=id=>document.getElementById(id);
+
 const giftCodes=["skull","poop","smile","star","pig","earth","angola","party","lip","monkey","unicorn","medal","dynamite","balloon","sparkles","trophy","basketball","banana","flower","heart","party_face","cold_face","grin","clown","alien","ghost","ogre","sweat_drops","bomb","brain","bald_woman","wheelchair_man","tornado","thunderstorm","comet","fire","ocean","circus","mountain","house","soccer_ball","billiards","crystal_ball","slot_machine","pedro_lazurito","chess_pawn","kite","dice"];
+
 const emoji={teddy:"🧸",admin_gift:"👑",skull:"💀",poop:"💩",smile:"😊",star:"⭐",pig:"🐷",earth:"🌍",angola:"🇦🇴",party:"🎉",lip:"🫦",monkey:"🐵",unicorn:"🦄",medal:"🎖",dynamite:"🧨",balloon:"🎈",sparkles:"✨",trophy:"🏆",basketball:"🏀",banana:"🍌",flower:"🌷",heart:"❤️",party_face:"🥳",cold_face:"🥶",grin:"😁",clown:"🤡",alien:"👽",ghost:"👻",ogre:"👹",sweat_drops:"💦",bomb:"💣",brain:"🧠",bald_woman:"👩‍🦲",wheelchair_man:"👨‍🦼",tornado:"🌪",thunderstorm:"🌩",comet:"☄️",fire:"🔥",ocean:"🌊",circus:"🎪",mountain:"🏔",house:"🏠",soccer_ball:"⚽",billiards:"🎱",crystal_ball:"🔮",slot_machine:"🎰",pedro_lazurito:"🃏",chess_pawn:"♟️",kite:"🪁",dice:"🎲"};
+
 function say(s){$("message").textContent=String(s??"");}
 function err(e){say(e?.message||String(e));}
-function rarity(price,code){if(code==="pedro_lazurito")return["Secret ⚫️","rarity-secret"];if(price>1e7)return["Легендарный","rarity-legendary"];if(price>1e6)return["Мифический","rarity-mythic"];if(price>5e5)return["Эпический","rarity-epic"];if(price>1e5)return["Редкий","rarity-rare"];return["Обычный","rarity-common"];}
-async function rpc(name,args={}){const {data,error}=await db.rpc(name,args);if(error)throw error;return data;}
-async function refreshProfile(){if(!currentUser)return;const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();if(error)throw error;profile=data;if(profile.is_blocked){await logout();say("Аккаунт заблокирован.");return;}
-$("playerName").textContent=(profile.username||"Игрок")+(profile.is_admin?" ⭐":"")+(profile.christmas_title?" 🎄":"");$("coins").textContent=Number(profile.coins||0).toLocaleString("ru-RU");$("coinsTop").textContent=$("coins").textContent;$("gems").textContent=Number(profile.gems||0).toLocaleString("ru-RU");$("profileGems").textContent=$("gems").textContent;$("title").textContent=profile.is_admin?"⭐ Администратор":(profile.title||"Игрок");$("pigBadge").textContent=profile.has_pig_title?"🐷":"";$("catLives").textContent=profile.cat_lives??10;$("petLives").textContent=profile.cat_lives??10;
-$("admin").classList.toggle("hidden",!profile.is_admin);$("auth").classList.add("hidden");$("game").classList.remove("hidden");}
+function rarity(price,code){
+ if(code==="pedro_lazurito")return["Secret ⚫️","rarity-secret"];
+ if(price>1e7)return["Легендарный","rarity-legendary"];
+ if(price>1e6)return["Мифический","rarity-mythic"];
+ if(price>5e5)return["Эпический","rarity-epic"];
+ if(price>1e5)return["Редкий","rarity-rare"];
+ return["Обычный","rarity-common"];
+}
+
+async function rpc(name,args={}){
+ const {data,error}=await db.rpc(name,args);
+ if(error)throw error;
+ return data;
+}
+
+/* Начисление прогресса Christmas Pass */
+async function passProgress(quest){
+ if(!currentUser)return;
+ try{
+  const {error}=await db.rpc("christmas_pass_progress",{
+   p_user_id:currentUser.id,
+   p_quest:quest,
+   p_amount:1
+  });
+  if(error)throw error;
+ }catch(e){
+  console.warn("Christmas Pass progress:",e.message);
+ }
+}
+
+async function refreshProfile(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).single();
+ if(error)throw error;
+ profile=data;
+
+ if(profile.is_blocked){
+  await logout();
+  say("Аккаунт заблокирован.");
+  return;
+ }
+
+ $("playerName").textContent=(profile.username||"Игрок")+(profile.is_admin?" ⭐":"")+(profile.christmas_title?" 🎄":"");
+ $("coins").textContent=Number(profile.coins||0).toLocaleString("ru-RU");
+ $("coinsTop").textContent=$("coins").textContent;
+ $("title").textContent=profile.is_admin?"⭐ Администратор":(profile.title||"Игрок");
+ $("pigBadge").textContent=profile.has_pig_title?"🐷":"";
+ $("catLives").textContent=profile.cat_lives??10;
+ $("petLives").textContent=profile.cat_lives??10;
+
+ const {data:pass}=await db.from("christmas_pass").select("gems").eq("user_id",currentUser.id).maybeSingle();
+ const gems=Number(pass?.gems||0);
+ $("gems").textContent=gems.toLocaleString("ru-RU");
+ $("profileGems").textContent=gems.toLocaleString("ru-RU");
+
+ $("admin").classList.toggle("hidden",!profile.is_admin);
+ $("auth").classList.add("hidden");
+ $("game").classList.remove("hidden");
+}
+
 async function setUsername(name){await rpc("set_username",{p_username:name});}
-async function register(){try{const email=$("email").value.trim(),password=$("password").value,nick=$("nickname").value.trim();if(!email||password.length<6||!nick)throw Error("Укажи почту, ник и пароль минимум из 6 символов.");const {data,error}=await db.auth.signUp({email,password,options:{data:{username:nick}}});if(error)throw error;if(data.session){currentUser=data.user;await setUsername(nick);await boot();}else say("Регистрация создана. Подтверди почту, затем войди.");}catch(e){err(e);}}
-async function login(){try{const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;currentUser=data.user;await boot();}catch(e){err(e);}}
-async function logout(){if(trackTimer){clearInterval(trackTimer);trackTimer=null;}await db.auth.signOut();currentUser=null;profile=null;$("game").classList.add("hidden");$("auth").classList.remove("hidden");say("Ты вышел из аккаунта.");}
-function showPage(id){document.querySelectorAll(".page-section").forEach(x=>x.classList.toggle("hidden",x.id!==id));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="friendsPage")loadFriends();if(id==="auctionPage"){loadAuction();loadAuctionMyGifts();}if(id==="questsPage")loadDailyQuests();if(id==="giftsPage")loadNewGifts();if(id==="christmasPassPage")loadChristmasPass();}
-async function boot(){await refreshProfile();showPage("home");await trackOnline();if(trackTimer)clearInterval(trackTimer);trackTimer=setInterval(()=>{if(document.visibilityState==="visible")trackOnline();},30000);}
-async function trackOnline(){try{await rpc("track_daily_online");}catch(e){console.warn(e.message);}}
-async function buyGift(code){try{await rpc("buy_gift",{p_gift_code:code});say("Подарок куплен!");await refreshProfile();await loadNewGifts();await loadMyGifts();}catch(e){err(e);}}
-function giftCard(g,owned=false){const price=Number(g.price||0),[r,cls]=rarity(price,g.gift_code),el=document.createElement("article");el.className="card gift-card "+cls;const title=document.createElement("h3");title.textContent=(emoji[g.gift_code]||"🎁")+" "+(g.gift_code==="pedro_lazurito"?"PEDRO LAZURITO":g.gift_name||g.gift_code);const meta=document.createElement("p");meta.textContent=r+" · "+price.toLocaleString("ru-RU")+" монет"+(g.stock!==undefined?" · Осталось: "+g.stock:"");el.append(title,meta);if(!owned){const b=document.createElement("button");b.textContent=g.stock>0?"Купить":"Нет в наличии";b.disabled=Number(g.stock)<=0;b.onclick=()=>buyGift(g.gift_code);el.append(b);}return el;}
-async function loadNewGifts(){const box=$("newGiftList");if(!box)return;box.textContent="Загрузка...";try{const {data,error}=await db.from("gift_stock").select("gift_code,gift_name,price,stock").in("gift_code",giftCodes).order("price");if(error)throw error;box.replaceChildren();if(!data?.length){box.textContent="Подарков пока нет.";return;}data.forEach(g=>box.append(giftCard(g)));}catch(e){box.textContent=e.message;}}
-async function loadMyGifts(){const box=$("myGiftList");box.textContent="Загрузка...";try{const {data,error}=await db.from("user_gifts").select("id,gift_code,purchased_at").eq("user_id",currentUser.id).order("purchased_at",{ascending:false});if(error)throw error;const codes=[...new Set((data||[]).map(x=>x.gift_code))];let stock=[];if(codes.length){const q=await db.from("gift_stock").select("gift_code,gift_name,price").in("gift_code",codes);if(q.error)throw q.error;stock=q.data||[];}const map=Object.fromEntries(stock.map(x=>[x.gift_code,x]));box.replaceChildren();if(!data?.length){box.textContent="У тебя пока нет подарков.";return;}data.forEach(g=>{const el=giftCard({...map[g.gift_code],gift_code:g.gift_code},true);const date=document.createElement("p");date.textContent="Куплен: "+new Date(g.purchased_at).toLocaleString("ru-RU");el.append(date);box.append(el);});}catch(e){box.textContent=e.message;}}
-function giftTab(tab){["old","new","mine"].forEach(x=>$(x==="old"?"oldGifts":x==="new"?"newGifts":"myGifts").classList.toggle("hidden",x!==tab));if(tab==="new")loadNewGifts();if(tab==="mine")loadMyGifts();}
-async function loadAuctionMyGifts(){const box=$("auctionMyGifts");box.textContent="Загрузка...";try{const {data,error}=await db.from("user_gifts").select("id,gift_code").eq("user_id",currentUser.id);if(error)throw error;const codes=[...new Set((data||[]).map(x=>x.gift_code))];let stocks=[];if(codes.length){const q=await db.from("gift_stock").select("gift_code,gift_name,price").in("gift_code",codes);if(q.error)throw q.error;stocks=q.data||[];}const map=Object.fromEntries(stocks.map(x=>[x.gift_code,x]));box.replaceChildren();if(!data?.length){box.textContent="Нет подарков для продажи.";return;}data.forEach(g=>{const info=map[g.gift_code]||{},el=giftCard({...info,...g},true),b=document.createElement("button");b.textContent="💰 Выставить на продажу";b.onclick=async()=>{const v=prompt("Цена от 1 до 1000000000 монет");if(v===null)return;const price=Number(v);if(!Number.isSafeInteger(price)||price<1||price>1e9){say("Некорректная цена.");return;}try{await rpc("create_auction_listing",{p_gift_id:g.id,p_price:price});say("Выставлено!");await loadAuctionMyGifts();await loadAuction();}catch(e){err(e);}};el.append(b);box.append(el);});}catch(e){box.textContent=e.message;}}
-async function loadAuction(){const box=$("auctionList");box.textContent="Загрузка...";try{const {data,error}=await db.from("auction_listings").select("id,gift_id,seller_id,price,created_at").eq("status","active").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data?.length){box.textContent="Пока нет объявлений.";return;}const ids=data.map(x=>x.gift_id),sids=[...new Set(data.map(x=>x.seller_id))];const [gr,sr]=await Promise.all([db.from("user_gifts").select("id,gift_code").in("id",ids),db.from("profiles").select("id,username").in("id",sids)]);if(gr.error)throw gr.error;if(sr.error)throw sr.error;const gifts=Object.fromEntries((gr.data||[]).map(x=>[x.id,x])),sellers=Object.fromEntries((sr.data||[]).map(x=>[x.id,x]));const codes=[...new Set((gr.data||[]).map(x=>x.gift_code))];let st=[];if(codes.length){const q=await db.from("gift_stock").select("gift_code,gift_name,price").in("gift_code",codes);if(q.error)throw q.error;st=q.data||[];}const stock=Object.fromEntries(st.map(x=>[x.gift_code,x]));data.forEach(a=>{const g=gifts[a.gift_id];if(!g)return;const el=giftCard({...stock[g.gift_code],...g},true),p=document.createElement("p");p.textContent="Продавец: "+(sellers[a.seller_id]?.username||"Игрок")+" · Цена: "+Number(a.price).toLocaleString("ru-RU")+" монет";el.append(p);const b=document.createElement("button");if(a.seller_id===currentUser.id){b.textContent="Отменить";b.onclick=async()=>{try{await rpc("cancel_auction_listing",{p_listing_id:a.id});await loadAuction();await loadAuctionMyGifts();}catch(e){err(e);}};}else{b.textContent="Купить";b.onclick=async()=>{if(!confirm("Купить за "+a.price+" монет?"))return;try{await rpc("buy_auction_listing",{p_listing_id:a.id});await refreshProfile();await loadAuction();await loadAuctionMyGifts();say("Покупка успешна!");}catch(e){err(e);}};}el.append(b);box.append(el);});}catch(e){box.textContent=e.message;}}
-async function spin(){const b=$("spinBtn");if(b.disabled)return;b.disabled=true;$("wheelResult").textContent="Колесо вращается...";try{const result=await rpc("spin_wheel");const message=result?.message||result?.reward||"Результат получен";const wheel=$("wheel"),rot=Number(wheel.dataset.rot||0)+1800+Math.random()*360;wheel.style.transform=`rotate(${rot}deg)`;wheel.dataset.rot=rot;await new Promise(r=>setTimeout(r,4100));$("wheelResult").textContent="🎉 "+message;await refreshProfile();}catch(e){err(e);$("wheelResult").textContent=e.message;}finally{b.disabled=false;}}
-async function catAction(action){try{const d=await rpc("cat_action",{p_action:action});if(!d?.success)throw Error(d?.message||"Действие не выполнено");$("catLives").textContent=d.lives;$("petLives").textContent=d.lives;$("catMessage").textContent=action==="pet"?"Мяу! 🐱":"Котик покушал! ❤️";await refreshProfile();}catch(e){err(e);}}
-async function addFriend(){const username=$("friendName").value.trim();if(!username){say("Введи ник.");return;}try{await rpc("add_friend",{p_username:username});$("friendName").value="";say("Друг добавлен!");await loadFriends();}catch(e){err(e);}}
-async function loadFriends(){const box=$("friendsList");box.textContent="Загрузка...";try{const data=await rpc("get_my_friends");box.replaceChildren();if(!data?.length){box.textContent="У тебя пока нет друзей.";return;}data.forEach(f=>{const el=document.createElement("div");el.className="card";const n=document.createElement("b");n.textContent=f.username||"Игрок";const p=document.createElement("p");p.textContent="🪙 Монеты: "+(f.coins??0)+" · 🏷️ "+(f.title||"Нет титула");const view=document.createElement("button");view.textContent="Профиль";view.onclick=()=>viewFriend(f.id);const remove=document.createElement("button");remove.className="secondary";remove.textContent="Удалить";remove.onclick=()=>removeFriend(f.id);el.append(n,p,view,remove);box.append(el);});}catch(e){box.textContent=e.message;}}
-async function viewFriend(id){const box=$("friendProfile");box.classList.remove("hidden");box.textContent="Загрузка...";try{const f=await rpc("get_friend_profile_new",{p_friend_id:id});box.replaceChildren();const h=document.createElement("h3");h.textContent="👤 "+(f.username||"Игрок");const p=document.createElement("p");p.textContent="Звание: "+(f.title||"Игрок")+" · Монеты: "+(f.coins??0);box.append(h,p);const heading=document.createElement("h3");heading.textContent="🎁 Коллекция";box.append(heading);(f.gifts||[]).forEach(g=>{const x=document.createElement("p");x.textContent=(emoji[g.gift_code]||"🎁")+" "+(g.gift_name||g.gift_code);box.append(x);});if(!f.gifts?.length)box.append("Подарков нет.");}catch(e){box.textContent=e.message;}}
-async function removeFriend(id){if(!confirm("Удалить друга?"))return;try{await rpc("remove_friend_new",{p_friend_id:id});await loadFriends();}catch(e){err(e);}}
-async function loadDailyQuests(){const box=$("dailyQuestsContent");box.textContent="Загрузка...";try{await rpc("track_daily_online");const {data,error}=await db.from("daily_quest_progress").select("*").eq("user_id",currentUser.id).order("quest_date",{ascending:false}).limit(1).maybeSingle();if(error)throw error;const p=data||{online_seconds:0,spins:0,earned_coins:0};const tasks=[["online","⏱ Проведи на сайте 10 минут",p.online_seconds||0,600,p.claimed_online],["spins","🎡 Сделай 10 прокруток",p.spins||0,10,p.claimed_spins],["earned","💰 Заработай 50 001 монету",p.earned_coins||0,50001,p.claimed_earned]];box.replaceChildren();tasks.forEach(([id,title,value,goal,claimed])=>{const el=document.createElement("div");el.className="card";const h=document.createElement("h3");h.textContent=title;const t=document.createElement("p");t.textContent=Math.min(value,goal)+" / "+goal;const bar=document.createElement("div");bar.className="progress";const fill=document.createElement("i");fill.style.width=Math.min(100,value/goal*100)+"%";bar.append(fill);const b=document.createElement("button");b.textContent=claimed?"✅ Получено":"🎁 Забрать 50 000 монет";b.disabled=!!claimed||value<goal;b.onclick=async()=>{try{await rpc("claim_daily_quest",{p_quest:id});await refreshProfile();await loadDailyQuests();say("Награда получена!");}catch(e){err(e);}};el.append(h,t,bar,b);box.append(el);});}catch(e){box.textContent=e.message;}}
-async function redeemPromo(){const code=$("promo").value.trim();if(!code){say("Введи промокод.");return;}try{await rpc("redeem_promo",{p_code:code});$("promo").value="";await refreshProfile();say("Промокод активирован!");}catch(e){err(e);}}
-async function loadChristmasPass(){const box=$("passContent");box.textContent="Загрузка...";try{const {data,error}=await db.from("christmas_pass").select("*").eq("user_id",currentUser.id).maybeSingle();if(error)throw error;const p=data||{xp:0,gems:0,claimed_levels:[]};const level=Math.floor((p.xp||0)/100)+1,progress=(p.xp||0)%100;$("passLevel").textContent=level;$("passXp").textContent=p.xp||0;$("passGems").textContent=p.gems||0;$("passProgress").style.width=progress+"%";box.textContent="Прогресс сохранён. XP начисляется игровыми событиями. Выдача уровневых наград требует серверной RPC-функции."; }catch(e){box.textContent=e.message;}}
-async function adminCall(fn,args){if(!profile?.is_admin)throw Error("Нет доступа.");return rpc(fn,args);}
-async function adminAction(kind){try{const uid=$("targetUser").value.trim(),amount=Number($("coinAmount").value);if(!uid||!Number.isSafeInteger(amount)||amount<=0)throw Error("Проверь ID и целое положительное количество.");if(kind==="give")await adminCall("admin_give_coins",{p_user_id:uid,p_amount:amount});else await adminCall("admin_take_coins",{p_user_id:uid,p_amount:amount});say("Операция выполнена.");await refreshProfile();}catch(e){err(e);}}
-async function adminGift(){try{await adminCall("admin_give_gift",{p_user_id:$("giftTargetUser").value.trim(),p_gift_code:$("giftCode").value.trim()});say("Подарок выдан.");}catch(e){err(e);}}
-async function adminBlock(value){try{await adminCall("admin_set_block",{p_user_id:$("blockUser").value.trim(),p_blocked:value});say("Статус блокировки изменён.");}catch(e){err(e);}}
-$("registerBtn").onclick=register;$("loginBtn").onclick=login;$("logoutBtn").onclick=logout;
+
+async function register(){
+ try{
+  const email=$("email").value.trim(),password=$("password").value,nick=$("nickname").value.trim();
+  if(!email||password.length<6||!nick)throw Error("Укажи почту, ник и пароль минимум из 6 символов.");
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{username:nick}}});
+  if(error)throw error;
+  if(data.session){
+   currentUser=data.user;
+   await setUsername(nick);
+   await boot();
+  }else say("Регистрация создана. Подтверди почту, затем войди.");
+ }catch(e){err(e);}
+}
+
+async function login(){
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error)throw error;
+  currentUser=data.user;
+  await boot();
+ }catch(e){err(e);}
+}
+
+async function logout(){
+ if(trackTimer){clearInterval(trackTimer);trackTimer=null;}
+ await db.auth.signOut();
+ currentUser=null;profile=null;
+ $("game").classList.add("hidden");
+ $("auth").classList.remove("hidden");
+ say("Ты вышел из аккаунта.");
+}
+
+function showPage(id){
+ document.querySelectorAll(".page-section").forEach(x=>x.classList.toggle("hidden",x.id!==id));
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="friendsPage")loadFriends();
+ if(id==="auctionPage"){loadAuction();loadAuctionMyGifts();}
+ if(id==="questsPage")loadDailyQuests();
+ if(id==="giftsPage")loadNewGifts();
+ if(id==="christmasPassPage")loadChristmasPass();
+}
+
+async function boot(){
+ await refreshProfile();
+ showPage("home");
+ await trackOnline();
+ if(trackTimer)clearInterval(trackTimer);
+ trackTimer=setInterval(()=>{
+  if(document.visibilityState==="visible")trackOnline();
+ },30000);
+}
+
+async function trackOnline(){
+ try{
+  await rpc("track_daily_online");
+  await passProgress(4);
+ }catch(e){console.warn(e.message);}
+}
+
+async function buyGift(code){
+ try{
+  await rpc("buy_gift",{p_gift_code:code});
+  await passProgress(2);
+  say("Подарок куплен!");
+  await refreshProfile();
+  await loadNewGifts();
+  await loadMyGifts();
+ }catch(e){err(e);}
+}
+
+function giftCard(g,owned=false){
+ const price=Number(g.price||0),[r,cls]=rarity(price,g.gift_code),el=document.createElement("article");
+ el.className="card gift-card "+cls;
+ const title=document.createElement("h3");
+ title.textContent=(emoji[g.gift_code]||"🎁")+" "+(g.gift_code==="pedro_lazurito"?"PEDRO LAZURITO":g.gift_name||g.gift_code);
+ const meta=document.createElement("p");
+ meta.textContent=r+" · "+price.toLocaleString("ru-RU")+" монет"+(g.stock!==undefined?" · Осталось: "+g.stock:"");
+ el.append(title,meta);
+ if(!owned){
+  const b=document.createElement("button");
+  b.textContent=g.stock>0?"Купить":"Нет в наличии";
+  b.disabled=Number(g.stock)<=0;
+  b.onclick=()=>buyGift(g.gift_code);
+  el.append(b);
+ }
+ return el;
+}
+
+async function loadNewGifts(){
+ const box=$("newGiftList");
+ if(!box)return;
+ box.textContent="Загрузка...";
+ try{
+  const {data,error}=await db.from("gift_stock").select("gift_code,gift_name,price,stock").in("gift_code",giftCodes).order("price");
+  if(error)throw error;
+  box.replaceChildren();
+  if(!data?.length){box.textContent="Подарков пока нет.";return;}
+  data.forEach(g=>box.append(giftCard(g)));
+ }catch(e){box.textContent=e.message;}
+}
+
+async function loadMyGifts(){
+ const box=$("myGiftList");
+ box.textContent="Загрузка...";
+ try{
+  const {data,error}=await db.from("user_gifts").select("id,gift_code,purchased_at").eq("user_id",currentUser.id).order("purchased_at",{ascending:false});
+  if(error)throw error;
+  const codes=[...new Set((data||[]).map(x=>x.gift_code))];
+  let stock=[];
+  if(codes.length){
+   const q=await db.from("gift_stock").select("gift_code,gift_name,price").in("gift_code",codes);
+   if(q.error)throw q.error;
+   stock=q.data||[];
+  }
+  const map=Object.fromEntries(stock.map(x=>[x.gift_code,x]));
+  box.replaceChildren();
+  if(!data?.length){box.textContent="У тебя пока нет подарков.";return;}
+  data.forEach(g=>{
+   const el=giftCard({...map[g.gift_code],gift_code:g.gift_code},true);
+   const date=document.createElement("p");
+   date.textContent="Куплен: "+new Date(g.purchased_at).toLocaleString("ru-RU");
+   el.append(date);box.append(el);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+function giftTab(tab){
+ ["old","new","mine"].forEach(x=>$(x==="old"?"oldGifts":x==="new"?"newGifts":"myGifts").classList.toggle("hidden",x!==tab));
+ if(tab==="new")loadNewGifts();
+ if(tab==="mine")loadMyGifts();
+}
+
+async function loadAuctionMyGifts(){
+ const box=$("auctionMyGifts");
+ box.textContent="Загрузка...";
+ try{
+  const {data,error}=await db.from("user_gifts").select("id,gift_code").eq("user_id",currentUser.id);
+  if(error)throw error;
+  const codes=[...new Set((data||[]).map(x=>x.gift_code))];
+  let stocks=[];
+  if(codes.length){
+   const q=await db.from("gift_stock").select("gift_code,gift_name,price").in("gift_code",codes);
+   if(q.error)throw q.error;
+   stocks=q.data||[];
+  }
+  const map=Object.fromEntries(stocks.map(x=>[x.gift_code,x]));
+  box.replaceChildren();
+  if(!data?.length){box.textContent="Нет подарков для продажи.";return;}
+  data.forEach(g=>{
+   const info=map[g.gift_code]||{},el=giftCard({...info,...g},true),b=document.createElement("button");
+   b.textContent="💰 Выставить на продажу";
+   b.onclick=async()=>{
+    const v=prompt("Цена от 1 до 1000000000 монет");
+    if(v===null)return;
+    const price=Number(v);
+    if(!Number.isSafeInteger(price)||price<1||price>1e9){say("Некорректная цена.");return;}
+    try{
+     await rpc("create_auction_listing",{p_gift_id:g.id,p_price:price});
+     await passProgress(3);
+     say("Выставлено!");
+     await loadAuctionMyGifts();await loadAuction();
+    }catch(e){err(e);}
+   };
+   el.append(b);box.append(el);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+async function loadAuction(){
+ const box=$("auctionList");
+ box.textContent="Загрузка...";
+ try{
+  const {data,error}=await db.from("auction_listings").select("id,gift_id,seller_id,price,created_at").eq("status","active").order("created_at",{ascending:false});
+  if(error)throw error;
+  box.replaceChildren();
+  if(!data?.length){box.textContent="Пока нет объявлений.";return;}
+  const ids=data.map(x=>x.gift_id),sids=[...new Set(data.map(x=>x.seller_id))];
+  const [gr,sr]=await Promise.all([
+   db.from("user_gifts").select("id,gift_code").in("id",ids),
+   db.from("profiles").select("id,username").in("id",sids)
+  ]);
+  if(gr.error)throw gr.error;if(sr.error)throw sr.error;
+  const gifts=Object.fromEntries((gr.data||[]).map(x=>[x.id,x]));
+  const sellers=Object.fromEntries((sr.data||[]).map(x=>[x.id,x]));
+  const codes=[...new Set((gr.data||[]).map(x=>x.gift_code))];
+  let st=[];
+  if(codes.length){
+   const q=await db.from("gift_stock").select("gift_code,gift_name,price").in("gift_code",codes);
+   if(q.error)throw q.error;st=q.data||[];
+  }
+  const stock=Object.fromEntries(st.map(x=>[x.gift_code,x]));
+  data.forEach(a=>{
+   const g=gifts[a.gift_id];if(!g)return;
+   const el=giftCard({...stock[g.gift_code],...g},true),p=document.createElement("p");
+   p.textContent="Продавец: "+(sellers[a.seller_id]?.username||"Игрок")+" · Цена: "+Number(a.price).toLocaleString("ru-RU")+" монет";
+   el.append(p);
+   const b=document.createElement("button");
+   if(a.seller_id===currentUser.id){
+    b.textContent="Отменить";
+    b.onclick=async()=>{
+     try{await rpc("cancel_auction_listing",{p_listing_id:a.id});await loadAuction();await loadAuctionMyGifts();}
+     catch(e){err(e);}
+    };
+   }else{
+    b.textContent="Купить";
+    b.onclick=async()=>{
+     if(!confirm("Купить за "+a.price+" монет?"))return;
+     try{
+      await rpc("buy_auction_listing",{p_listing_id:a.id});
+      await refreshProfile();await loadAuction();await loadAuctionMyGifts();
+      say("Покупка успешна!");
+     }catch(e){err(e);}
+    };
+   }
+   el.append(b);box.append(el);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+async function spin(){
+ const b=$("spinBtn");
+ if(b.disabled)return;
+ b.disabled=true;$("wheelResult").textContent="Колесо вращается...";
+ try{
+  const result=await rpc("spin_wheel");
+  await passProgress(1);
+  const message=result?.message||result?.reward||"Результат получен";
+  const wheel=$("wheel"),rot=Number(wheel.dataset.rot||0)+1800+Math.random()*360;
+  wheel.style.transform=`rotate(${rot}deg)`;wheel.dataset.rot=rot;
+  await new Promise(r=>setTimeout(r,4100));
+  $("wheelResult").textContent="🎉 "+message;
+  await refreshProfile();
+ }catch(e){err(e);$("wheelResult").textContent=e.message;}
+ finally{b.disabled=false;}
+}
+
+async function catAction(action){
+ try{
+  const d=await rpc("cat_action",{p_action:action});
+  if(!d?.success)throw Error(d?.message||"Действие не выполнено");
+  $("catLives").textContent=d.lives;$("petLives").textContent=d.lives;
+  $("catMessage").textContent=action==="pet"?"Мяу! 🐱":"Котик покушал! ❤️";
+  await refreshProfile();
+ }catch(e){err(e);}
+}
+
+async function addFriend(){
+ const username=$("friendName").value.trim();
+ if(!username){say("Введи ник.");return;}
+ try{
+  await rpc("add_friend",{p_username:username});
+  $("friendName").value="";say("Друг добавлен!");await loadFriends();
+ }catch(e){err(e);}
+}
+
+async function loadFriends(){
+ const box=$("friendsList");box.textContent="Загрузка...";
+ try{
+  const data=await rpc("get_my_friends");
+  box.replaceChildren();
+  if(!data?.length){box.textContent="У тебя пока нет друзей.";return;}
+  data.forEach(f=>{
+   const el=document.createElement("div");el.className="card";
+   const n=document.createElement("b");n.textContent=f.username||"Игрок";
+   const p=document.createElement("p");p.textContent="🪙 Монеты: "+(f.coins??0)+" · 🏷️ "+(f.title||"Нет титула");
+   const view=document.createElement("button");view.textContent="Профиль";view.onclick=()=>viewFriend(f.id);
+   const remove=document.createElement("button");remove.className="secondary";remove.textContent="Удалить";remove.onclick=()=>removeFriend(f.id);
+   el.append(n,p,view,remove);box.append(el);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+async function viewFriend(id){
+ const box=$("friendProfile");box.classList.remove("hidden");box.textContent="Загрузка...";
+ try{
+  const f=await rpc("get_friend_profile_new",{p_friend_id:id});
+  box.replaceChildren();
+  const h=document.createElement("h3");h.textContent="👤 "+(f.username||"Игрок");
+  const p=document.createElement("p");p.textContent="Звание: "+(f.title||"Игрок")+" · Монеты: "+(f.coins??0);
+  box.append(h,p);
+  const heading=document.createElement("h3");heading.textContent="🎁 Коллекция";box.append(heading);
+  (f.gifts||[]).forEach(g=>{
+   const x=document.createElement("p");x.textContent=(emoji[g.gift_code]||"🎁")+" "+(g.gift_name||g.gift_code);box.append(x);
+  });
+  if(!f.gifts?.length)box.append("Подарков нет.");
+ }catch(e){box.textContent=e.message;}
+}
+
+async function removeFriend(id){
+ if(!confirm("Удалить друга?"))return;
+ try{await rpc("remove_friend_new",{p_friend_id:id});await loadFriends();}
+ catch(e){err(e);}
+}
+
+async function loadDailyQuests(){
+ const box=$("dailyQuestsContent");box.textContent="Загрузка...";
+ try{
+  await rpc("track_daily_online");
+  const {data,error}=await db.from("daily_quest_progress").select("*").eq("user_id",currentUser.id).order("quest_date",{ascending:false}).limit(1).maybeSingle();
+  if(error)throw error;
+  const p=data||{online_seconds:0,spins:0,earned_coins:0};
+  const tasks=[
+   ["online","⏱ Проведи на сайте 10 минут",p.online_seconds||0,600,p.claimed_online],
+   ["spins","🎡 Сделай 10 прокруток",p.spins||0,10,p.claimed_spins],
+   ["earned","💰 Заработай 50 001 монету",p.earned_coins||0,50001,p.claimed_earned]
+  ];
+  box.replaceChildren();
+  tasks.forEach(([id,title,value,goal,claimed])=>{
+   const el=document.createElement("div");el.className="card";
+   const h=document.createElement("h3");h.textContent=title;
+   const t=document.createElement("p");t.textContent=Math.min(value,goal)+" / "+goal;
+   const bar=document.createElement("div");bar.className="progress";
+   const fill=document.createElement("i");fill.style.width=Math.min(100,value/goal*100)+"%";bar.append(fill);
+   const b=document.createElement("button");
+   b.textContent=claimed?"✅ Получено":"🎁 Забрать 50 000 монет";
+   b.disabled=!!claimed||value<goal;
+   b.onclick=async()=>{
+    try{await rpc("claim_daily_quest",{p_quest:id});await refreshProfile();await loadDailyQuests();say("Награда получена!");}
+    catch(e){err(e);}
+   };
+   el.append(h,t,bar,b);box.append(el);
+  });
+ }catch(e){box.textContent=e.message;}
+}
+
+async function redeemPromo(){
+ const code=$("promo").value.trim();
+ if(!code){say("Введи промокод.");return;}
+ try{
+  await rpc("redeem_promo",{p_code:code});
+  $("promo").value="";await refreshProfile();say("Промокод активирован!");
+ }catch(e){err(e);}
+}
+
+/* CHRISTMAS PASS */
+const passRewards=[
+ "🪙 25 000 монет",
+ "🎡 +3 прокрутки",
+ "🪙 30 000 монет",
+ "🎡 +5 прокруток",
+ "🎅 Особое звание",
+ "🪙 25 000 монет",
+ "🎡 +3 прокрутки",
+ "🪙 30 000 монет",
+ "🎡 +5 прокруток",
+ "🎁 Особый мифический подарок",
+ "🪙 25 000 монет",
+ "🎡 +3 прокрутки",
+ "🪙 30 000 монет",
+ "🎡 +5 прокруток",
+ "🎡 100 бесплатных прокруток",
+ "🪙 100 000 монет",
+ "🎡 15 прокруток",
+ "🪙 200 000 монет",
+ "🎡 50 прокруток",
+ "🦌 Легендарный мультяшный олень +10 гемов",
+ "🪙 200 000 монет",
+ "🎡 50 прокруток",
+ "🪙 300 000 монет",
+ "🎡 75 прокруток",
+ "💰 Звание Миллионер + 1 000 000 монет",
+ "🪙 300 000 монет",
+ "🎡 100 прокруток",
+ "🪙 500 000 монет",
+ "🎡 200 прокруток",
+ "🤶 🧑‍🎄 🎅 Санта Клаус"
+];
+
+async function loadChristmasPass(){
+ const box=$("passContent");
+ box.textContent="Загрузка...";
+ try{
+  const [{data:p,error:pe},{data:d,error:de},{data:r,error:re},{data:items,error:ie}]=await Promise.all([
+   db.from("christmas_pass").select("*").eq("user_id",currentUser.id).maybeSingle(),
+   db.from("christmas_pass_daily").select("*").eq("user_id",currentUser.id).order("quest_date",{ascending:false}).limit(1).maybeSingle(),
+   db.from("christmas_pass_rewards").select("level").eq("user_id",currentUser.id),
+   db.from("christmas_pass_items").select("*").eq("user_id",currentUser.id)
+  ]);
+  if(pe)throw pe;if(de)throw de;if(re)throw re;if(ie)throw ie;
+
+  const pass=p||{xp:0,gems:0};
+  const daily=d||{spins:0,gifts:0,auctions:0,online_seconds:0,xp_claimed:[]};
+  const xp=Number(pass.xp||0);
+  const level=Math.min(30,Math.floor(xp/1000));
+  const progress=level>=30?100:(xp%1000)/10;
+  const claimed=new Set((r||[]).map(x=>Number(x.level)));
+  const xpClaimed=new Set(daily.xp_claimed||[]);
+
+  $("passLevel").textContent=level;
+  $("passXp").textContent=xp.toLocaleString("ru-RU");
+  $("passGems").textContent=Number(pass.gems||0).toLocaleString("ru-RU");
+  $("passProgress").style.width=progress+"%";
+
+  box.replaceChildren();
+
+  const taskTitle=document.createElement("h3");
+  taskTitle.textContent="🎄 Ежедневные задания";
+  box.append(taskTitle);
+
+  const tasks=[
+   {id:1,name:"🎡 Сделать 10 прокруток колеса",value:Number(daily.spins||0),goal:10,unit:""},
+   {id:2,name:"🎁 Купить любой подарок",value:Number(daily.gifts||0),goal:1,unit:""},
+   {id:3,name:"🔨 Выставить подарок на аукцион",value:Number(daily.auctions||0),goal:1,unit:""},
+   {id:4,name:"⏱ Провести онлайн 20 минут",value:Number(daily.online_seconds||0),goal:1200,unit:" секунд"}
+  ];
+
+  tasks.forEach(q=>{
+   const card=document.createElement("div");
+   card.className="pass-task";
+   const h=document.createElement("h3");h.textContent=q.name;
+   const count=document.createElement("p");
+   count.textContent=q.id===4
+    ?Math.floor(q.value/60)+" / 20 минут"
+    :Math.min(q.value,q.goal)+" / "+q.goal;
+   const bar=document.createElement("div");bar.className="progress";
+   const fill=document.createElement("i");
+   fill.style.width=Math.min(100,q.value/q.goal*100)+"%";
+   bar.append(fill);
+   const status=document.createElement("b");
+   status.textContent=xpClaimed.has(q.id)?"✅ Получено 500 XP":"🏆 Награда: 500 XP";
+   card.append(h,count,bar,status);
+   box.append(card);
+  });
+
+  const bonus=document.createElement("div");
+  bonus.className="pass-task";
+  const bonusTitle=document.createElement("h3");
+  bonusTitle.textContent="🎁 Бонус за все задания";
+  const bonusText=document.createElement("p");
+  bonusText.textContent="Выполни все четыре ежедневных задания и получи дополнительные 1000 XP!";
+  const bonusStatus=document.createElement("b");
+  bonusStatus.textContent=xpClaimed.has(5)?"✅ Бонус получен":"🏆 Бонус: +1000 XP";
+  bonus.append(bonusTitle,bonusText,bonusStatus);
+  box.append(bonus);
+
+  const levelsTitle=document.createElement("h3");
+  levelsTitle.textContent="🎁 Награды пропуска";
+  box.append(levelsTitle);
+
+  passRewards.forEach((reward,index)=>{
+   const n=index+1;
+   const card=document.createElement("div");
+   card.className="card pass-level";
+   const h=document.createElement("h3");h.textContent="🎄 Уровень "+n;
+   const p=document.createElement("p");p.textContent=reward;
+   const b=document.createElement("button");
+
+   if(claimed.has(n)){
+    b.textContent="✅ Получено";
+    b.disabled=true;
+   }else if(xp>=n*1000){
+    b.textContent="🎁 Забрать награду";
+    b.onclick=async()=>{
+     b.disabled=true;
+     try{
+      const result=await rpc("claim_christmas_pass_reward",{p_level:n});
+      say(result?.message||"Награда получена!");
+      await refreshProfile();
+      await loadChristmasPass();
+     }catch(e){
+      b.disabled=false;
+      err(e);
+     }
+    };
+   }else{
+    b.textContent="🔒 Нужно "+(n*1000).toLocaleString("ru-RU")+" XP";
+    b.disabled=true;
+   }
+
+   card.append(h,p,b);
+   box.append(card);
+  });
+
+  if(items?.length){
+   const h=document.createElement("h3");
+   h.textContent="🎁 Особые предметы";
+   box.append(h);
+   items.forEach(item=>{
+    const el=document.createElement("div");
+    el.className="card";
+    el.textContent=(item.rarity==="Mythic"?"🎁 ":"🦌 ")+item.display_name+" · "+item.rarity;
+    box.append(el);
+   });
+  }
+
+ }catch(e){
+  box.textContent="Ошибка Christmas Pass: "+e.message;
+ }
+}
+
+async function adminCall(fn,args){
+ if(!profile?.is_admin)throw Error("Нет доступа.");
+ return rpc(fn,args);
+}
+
+async function adminAction(kind){
+ try{
+  const uid=$("targetUser").value.trim(),amount=Number($("coinAmount").value);
+  if(!uid||!Number.isSafeInteger(amount)||amount<=0)throw Error("Проверь ID и целое положительное количество.");
+  if(kind==="give")await adminCall("admin_give_coins",{p_user_id:uid,p_amount:amount});
+  else await adminCall("admin_take_coins",{p_user_id:uid,p_amount:amount});
+  say("Операция выполнена.");await refreshProfile();
+ }catch(e){err(e);}
+}
+
+async function adminGift(){
+ try{
+  await adminCall("admin_give_gift",{p_user_id:$("giftTargetUser").value.trim(),p_gift_code:$("giftCode").value.trim()});
+  say("Подарок выдан.");
+ }catch(e){err(e);}
+}
+
+async function adminBlock(value){
+ try{
+  await adminCall("admin_set_block",{p_user_id:$("blockUser").value.trim(),p_blocked:value});
+  say("Статус блокировки изменён.");
+ }catch(e){err(e);}
+}
+
+/* Кнопки и события */
+$("registerBtn").onclick=register;
+$("loginBtn").onclick=login;
+$("logoutBtn").onclick=logout;
+
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 document.querySelectorAll("[data-gift-tab]").forEach(b=>b.onclick=()=>giftTab(b.dataset.giftTab));
 document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>buyGift(b.dataset.buy));
-document.querySelectorAll("[data-pet-tab]").forEach(b=>b.onclick=()=>{$("petTab").classList.toggle("hidden",b.dataset.petTab!=="pet");$("collectionTab").classList.toggle("hidden",b.dataset.petTab!=="collection");});
-$("refreshAuction").onclick=()=>{loadAuction();loadAuctionMyGifts();};$("spinBtn").onclick=spin;$("whiteCat").onclick=()=>catAction("pet");$("feedCat").onclick=()=>catAction("feed");$("addFriend").onclick=addFriend;$("refreshFriends").onclick=loadFriends;$("redeemPromo").onclick=redeemPromo;$("giveCoins").onclick=()=>adminAction("give");$("takeCoins").onclick=()=>adminAction("take");$("adminGiveGift").onclick=adminGift;$("blockOn").onclick=()=>adminBlock(true);$("blockOff").onclick=()=>adminBlock(false);
-$("toggleCat").onclick=()=>{catVisible=!catVisible;$("whiteCat").style.opacity=catVisible?"1":".45";$("toggleCat").textContent=catVisible?"🙈 Скрыть бегущего котика":"🐾 Показать котика";};
-db.auth.getSession().then(async({data,error})=>{if(error){err(error);return;}if(data.session){currentUser=data.session.user;try{await boot();}catch(e){err(e);}}});
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){currentUser=null;profile=null;if(trackTimer)clearInterval(trackTimer);$("game").classList.add("hidden");$("auth").classList.remove("hidden");}});
-</script></body></html>
+
+document.querySelectorAll("[data-pet-tab]").forEach(b=>b.onclick=()=>{
+ $("petTab").classList.toggle("hidden",b.dataset.petTab!=="pet");
+ $("collectionTab").classList.toggle("hidden",b.dataset.petTab!=="collection");
+});
+
+$("refreshAuction").onclick=()=>{loadAuction();loadAuctionMyGifts();};
+$("spinBtn").onclick=spin;
+$("whiteCat").onclick=()=>catAction("pet");
+$("feedCat").onclick=()=>catAction("feed");
+$("addFriend").onclick=addFriend;
+$("refreshFriends").onclick=loadFriends;
+$("redeemPromo").onclick=redeemPromo;
+$("giveCoins").onclick=()=>adminAction("give");
+$("takeCoins").onclick=()=>adminAction("take");
+$("adminGiveGift").onclick=adminGift;
+$("blockOn").onclick=()=>adminBlock(true);
+$("blockOff").onclick=()=>adminBlock(false);
+
+$("toggleCat").onclick=()=>{
+ catVisible=!catVisible;
+ $("whiteCat").style.opacity=catVisible?"1":".45";
+ $("toggleCat").textContent=catVisible?"🙈 Скрыть бегущего котика":"🐾 Показать котика";
+};
+
+$("christmasBottom").onclick=()=>{
+ if(!currentUser){say("Сначала войди в аккаунт.");return;}
+ showPage("christmasPassPage");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+db.auth.getSession().then(async({data,error})=>{
+ if(error){err(error);return;}
+ if(data.session){
+  currentUser=data.session.user;
+  try{await boot();}catch(e){err(e);}
+ }
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  currentUser=null;profile=null;
+  if(trackTimer)clearInterval(trackTimer);
+  $("game").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+ }
+});
+</script>
+</body>
+</html>
+
