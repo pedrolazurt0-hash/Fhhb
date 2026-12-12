@@ -329,20 +329,66 @@
   box-shadow: 0 0 20px rgba(255,190,50,.4);
 }
 *{box-sizing:border-box}
-body{margin:0;background:#160d27;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px 12px;background:#24123c;border-bottom:2px solid #d5a843}
-h1{color:#f3c75e;margin:5px;font-size:27px}
-h2{color:#f3c75e}
+body{margin:0;background:#fff4fa;color:#66536f;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:linear-gradient(135deg,#ffd9eb,#dceeff);border-bottom:2px solid #f4c6df}
+h1{color:#b46c9d;margin:5px;font-size:27px}
+h2{color:#b46c9d}
 main{max-width:650px;margin:auto;padding:15px}
-.card{background:#28183e;border:1px solid #60447c;border-radius:16px;padding:17px;margin:14px 0}
-input{width:100%;padding:13px;margin:6px 0;border-radius:9px;border:1px solid #9273aa;background:#170e25;color:white;font-size:16px}
-button{background:#d5a843;color:#21132f;border:0;border-radius:10px;padding:12px 16px;margin:5px;font-weight:bold;font-size:15px;cursor:pointer}
-button.secondary{background:#60447c;color:white}
+.card{background:#fffafd;border:2px solid #f3d4e8;border-radius:22px;padding:17px;margin:14px 0;box-shadow:0 6px 18px #dcb9d855}
+input{width:100%;padding:13px;margin:6px 0;border-radius:14px;border:1px solid #e8cce4;background:#fff;color:#66536f;font-size:16px}
+button{background:linear-gradient(135deg,#ffd5e6,#d9eaff);color:#795c82;border:0;border-radius:16px;padding:12px 16px;margin:5px;font-weight:bold;font-size:15px;cursor:pointer}
+button.secondary{background:#dcd4f2;color:#705f91}
 button:disabled{opacity:.5}
-.small{color:#c7b9d5;font-size:13px}
+.small{color:#a18ca9;font-size:13px}
 .hidden{display:none!important}
-#message{padding:10px;color:#f3c75e}
+#message{padding:10px;color:#b46c9d}
 .pig{font-size:22px}
+
+  .page-section {
+  border-radius:28px;
+  background:linear-gradient(145deg,#fffafd,#f0f8ff);
+  border:2px solid #f3d4e8;
+  box-shadow:0 8px 24px #dcb9d855;
+  animation:sectionAppear .35s ease;
+}
+.page-section h2 {
+  text-align:center;
+  color:#b46c9d;
+  padding-bottom:10px;
+  border-bottom:2px dashed #f2c9df;
+}
+.page-section h3{color:#8c82bd}
+.page-section p{line-height:1.6}
+.pet-tabs button {
+  border-radius:18px;
+  background:linear-gradient(135deg,#ffd5e6,#d9eaff);
+}
+#petTab,#collectionTab {
+  padding:12px;
+  border-radius:20px;
+  background:#fff8fc;
+}
+#oldGifts,#newGifts,#myGifts,
+#auctionMyGifts,#auctionList,#petCollection {
+  padding:12px;
+  margin-top:12px;
+  border-radius:18px;
+  background:#f7f4ff;
+  border:1px solid #eadcf5;
+}
+@keyframes sectionAppear {
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.page-section button {
+  border-radius:18px;
+  transition:transform .2s,box-shadow .2s;
+}
+.page-section button:active{transform:scale(.96)}
+.page-section button:hover{box-shadow:0 5px 14px #d9b9d477}
+.pet-tabs button{min-height:48px;font-size:15px}
+#catLives{color:#e879a9;font-weight:bold;font-size:20px}
+#catMessage{color:#a76d9b;text-align:center;font-weight:bold}
 </style>
 </head>
 <body>
