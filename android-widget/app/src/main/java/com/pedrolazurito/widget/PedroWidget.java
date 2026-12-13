@@ -87,9 +87,11 @@ public class PedroWidget extends AppWidgetProvider {
                     JSONArray profileData = SupabaseWidget.get(
                         context, "profiles", "coins"
                     );
-                    JSONArray passData = SupabaseWidget.get(
-                        context, "christmas_pass", "gems"
-                    );
+                    JSONArray petData = SupabaseWidget.get(
+    context, "christmas_pass_items",
+    "display_name,pet_lives",
+    "is_equipped=eq.true"
+);
                     JSONArray petData = SupabaseWidget.get(
                         context, "christmas_pass_items",
                         "display_name,pet_lives"
