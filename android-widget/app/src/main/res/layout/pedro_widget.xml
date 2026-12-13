@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="#21152F">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="PEDRO LAZURITO STORE"
+        android:textColor="#FFD9EB"
+        android:textStyle="bold"
+        android:textSize="17sp"/>
+
+    <TextView
+        android:id="@+id/coins"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="🪙 Монеты: загрузка..."
+        android:textColor="#FFD76B"
+        android:textSize="15sp"/>
+
+    <TextView
+        android:id="@+id/gems"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="💎 Гемы: загрузка..."
+        android:textColor="#8FEAFF"
+        android:textSize="15sp"/>
+
+    <TextView
+        android:id="@+id/pet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="🐱 Питомец: загрузка..."
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"/>
+
+    <TextView
+        android:id="@+id/lives"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="❤️ Жизни: загрузка..."
+        android:textColor="#FF9FC9"
+        android:textSize="15sp"/>
+
+    <Button
+        android:id="@+id/open_game"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ОТКРЫТЬ ИГРУ"/>
+
+</LinearLayout>
