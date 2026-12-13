@@ -263,12 +263,13 @@ button:disabled{opacity:.5}
 <button data-pet-tab="collection">📚 Коллекция</button>
 </div>
 <div id="petTab">
- <div class="card" id="whiteCatCard">
+<div class="card hidden" id="whiteCatCard">
  <h3>🐈 Белый кот · Обычный</h3>
  <div id="whiteCat" onclick="catAction('pet')">🐈</div>
  <p style="text-align:center">
   ❤️ Жизни: <b id="petLives">10</b>/10
  </p>
+
  <div class="row">
   <button id="feedCat">🍖 Покормить</button>
   <button id="toggleCat">🙈 Скрыть котика</button>
@@ -751,6 +752,11 @@ async function loadPetCollection(){
   const {data,error}=await db.from("christmas_pass_items")
    .select("*").eq("user_id",currentUser.id);
   if(error)throw error;
+  const hasWhiteCat = data?.some(
+ x => x.item_code === "promo_white_cat"
+);
+
+$("whiteCatCard").classList.toggle("hidden", !hasWhiteCat);
   box.replaceChildren();
   if(!data?.length){
    box.textContent="Питомцев пока нет. Получи питомца в Christmas Pass или за промокод.";
@@ -1202,7 +1208,6 @@ $("christmasBottom").onclick=()=>{
 };
 $("feedCat").onclick=()=>catAction("feed");
 
-let catVisible=true;
 
 $("toggleCat").onclick=()=>{
  catVisible=!catVisible;
