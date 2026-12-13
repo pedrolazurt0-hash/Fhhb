@@ -744,10 +744,10 @@ async function loadPetCollection(){
    $("equippedPet").textContent="Питомец не выбран";
    return;
   }
-  const pets=data.filter(x=>
-   String(x.item_code||"").includes("pet")||
-   x.item_code==="promo_white_cat"
-  );
+  const pets=data.filter(x=>{
+ const code=String(x.item_code||"").toLowerCase();
+ return code.includes("pet")||code.includes("cat");
+});
   const equipped=pets.find(x=>x.is_equipped);
   $("equippedPet").textContent=equipped
    ?equipped.display_name+" · "+equipped.rarity
