@@ -4,6 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+ <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="theme-color" content="#ffd9eb">
 <title>PEDRO LAZURITO STORE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -1309,6 +1313,10 @@ $("toggleCat").onclick=()=>{
   ?"🙈 Скрыть котика"
   :"🐾 Показать котика";
 };
+ if ("serviceWorker" in navigator) {
+ navigator.serviceWorker.register("./service-worker.js")
+  .catch(error => console.error("Service Worker:", error));
+ }
 db.auth.getSession().then(async({data,error})=>{
  if(error){err(error);return;}
  if(data.session){
