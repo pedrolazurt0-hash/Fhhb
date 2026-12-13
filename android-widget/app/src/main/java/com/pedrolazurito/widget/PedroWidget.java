@@ -15,28 +15,34 @@ public class PedroWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context,
-            AppWidgetManager manager, int[] ids) {
+                         AppWidgetManager manager,
+                         int[] ids) {
 
         for (int id : ids) {
             RemoteViews views = new RemoteViews(
                 context.getPackageName(),
-                com.pedrolazurito.widget.R.layout.pedro_widget
+                R.layout.pedro_widget
             );
 
-            Intent intent = new Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse(GAME_URL)
-            );
-
-            PendingIntent pending = PendingIntent.getActivity(
-                context, 0, intent,
+            // Нажатие на статус открывает вход
+            Intent loginIntent = new Intent(context, LoginActivity.class);
+            PendingIntent loginPending = PendingIntent.getActivity(
+                context, 1, loginIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT |
                 PendingIntent.FLAG_IMMUTABLE
             );
+            views.setOnClickPendingIntent(R.id.status, loginPending);
 
-            views.setOnClickPendingIntent(
-                R.id.open_game, pending
+            // Кнопка открывает игру
+            Intent gameIntent = new Intent(
+                Intent.ACTION_VIEW, Uri.parse(GAME_URL)
             );
+            PendingIntent gamePending = PendingIntent.getActivity(
+                context, 0, gameIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT |
+                PendingIntent.FLAG_IMMUTABLE
+            );
+            views.setOnClickPendingIntent(R.id.open_game, gamePending);
 
             manager.updateAppWidget(id, views);
         }
