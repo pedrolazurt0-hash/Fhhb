@@ -279,6 +279,8 @@ button:disabled{opacity:.5}
  </div>
 <h3>Твой экипированный питомец</h3>
 <div id="equippedPet" class="card">Питомец не выбран</div>
+ <button id="feedEquippedPet">🍖 Покормить питомца · 1000 монет</button>
+<p id="equippedPetMessage" class="small"></p>
 <div id="petCollectionActions"></div>
 <p id="reindeerMessage"></p>
 </div>
@@ -817,6 +819,28 @@ async function releasePet(id){
   say("Питомец снят. Он остался в коллекции.");
  }catch(e){err(e);}
 }
+ async function feedEquippedPet(){
+ try{
+  const {data,error}=await db.rpc("feed_equipped_pet");
+
+  if(error)throw error;
+
+  if(!data?.success){
+   $("equippedPetMessage").textContent=
+    data?.message||"Не удалось покормить питомца";
+   return;
+  }
+
+  $("equippedPetMessage").textContent=
+   "❤️ Питомец покормлен! Жизней: "+data.lives+"/10";
+
+  await refreshProfile();
+  await loadPetCollection();
+
+ }catch(e){
+  $("equippedPetMessage").textContent=e.message;
+ }
+ }
 
 async function claimReindeerGems(){
  try{
@@ -1207,6 +1231,7 @@ $("christmasBottom").onclick=()=>{
  window.scrollTo({top:0,behavior:"smooth"});
 };
 $("feedCat").onclick=()=>catAction("feed");
+ $("feedEquippedPet").onclick=feedEquippedPet;
 
 
 $("toggleCat").onclick=()=>{
