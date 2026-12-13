@@ -16,10 +16,18 @@
         android:textSize="17sp"/>
 
     <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Войди в аккаунт игры"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"/>
+
+    <TextView
         android:id="@+id/coins"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="🪙 Монеты: загрузка..."
+        android:text="🪙 Монеты: —"
         android:textColor="#FFD76B"
         android:textSize="15sp"/>
 
@@ -27,7 +35,7 @@
         android:id="@+id/gems"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="💎 Гемы: загрузка..."
+        android:text="💎 Гемы: —"
         android:textColor="#8FEAFF"
         android:textSize="15sp"/>
 
@@ -35,7 +43,7 @@
         android:id="@+id/pet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="🐱 Питомец: загрузка..."
+        android:text="🐱 Питомец: —"
         android:textColor="#FFFFFF"
         android:textSize="15sp"/>
 
@@ -43,7 +51,7 @@
         android:id="@+id/lives"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="❤️ Жизни: загрузка..."
+        android:text="❤️ Жизни: —"
         android:textColor="#FF9FC9"
         android:textSize="15sp"/>
 
