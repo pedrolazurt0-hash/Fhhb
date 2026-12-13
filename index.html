@@ -746,60 +746,124 @@ async function addFriend(){
  }catch(e){err(e);}
 }
  
+
 async function loadPetCollection(){
  const box=$("petCollection");
  if(!box||!currentUser)return;
+
  box.textContent="Загрузка...";
+
  try{
   const {data,error}=await db.from("christmas_pass_items")
-   .select("*").eq("user_id",currentUser.id);
-  if(error)throw error;
-  const hasWhiteCat = data?.some(
- x => x.item_code === "promo_white_cat"
-);
+   .select("*")
+   .eq("user_id",currentUser.id);
 
-$("whiteCatCard").classList.toggle("hidden", !hasWhiteCat);
-  box.replaceChildren();
-  if(!data?.length){
-   box.textContent="Питомцев пока нет. Получи питомца в Christmas Pass или за промокод.";
+  if(error)throw error;
+
+  const items=data||[];
+
+  const hasWhiteCat=items.some(
+   x=>x.item_code==="promo_white_cat"
+  );
+
+  const pets=items.filter(x=>{
+   const code=String(x.item_code||"").toLowerCase();
+   return code.includes("pet")||code.includes("cat");
+  });
+
+  const equipped=pets.find(x=>x.is_equipped);
+  const card=$("whiteCatCard");
+  const animal=$("whiteCat");
+  const heading=card?.querySelector("h3");
+  const feedButton=$("feedEquippedPet");
+  const catFeedButton=$("feedCat");
+  const toggleButton=$("toggleCat");
+
+  if(card){
+   card.classList.toggle("hidden",!equipped);
+  }
+
+  if(equipped){
+   const isCat=equipped.item_code==="promo_white_cat";
+   const emoji=isCat?"🐈":
+    equipped.item_code==="christmas_reindeer_pet"?"🦌":"🐾";
+
+   if(heading){
+    heading.textContent=equipped.display_name+" · "+equipped.rarity;
+   }
+
+   if(animal){
+    animal.textContent=emoji;
+    animal.onclick=isCat?()=>catAction("pet"):null;
+    animal.style.opacity="1";
+   }
+
+   const lives=isCat
+    ?Number(profile?.cat_lives??10)
+    :Number(equipped.pet_lives??10);
+
+   if($("petLives"))$("petLives").textContent=lives;
+
+   if(catFeedButton)catFeedButton.classList.add("hidden");
+   if(toggleButton)toggleButton.classList.toggle("hidden",!isCat);
+
+   $("equippedPet").textContent=
+    equipped.display_name+" · "+equipped.rarity;
+
+   if(feedButton)feedButton.classList.remove("hidden");
+
+  }else{
    $("equippedPet").textContent="Питомец не выбран";
+   if(feedButton)feedButton.classList.add("hidden");
+  }
+
+  if(!hasWhiteCat&&!equipped && card){
+   card.classList.add("hidden");
+  }
+
+  box.replaceChildren();
+
+  if(!pets.length){
+   box.textContent="Питомцев пока нет. Получи питомца в Christmas Pass или за промокод.";
    return;
   }
-  const pets=data.filter(x=>{
- const code=String(x.item_code||"").toLowerCase();
- return code.includes("pet")||code.includes("cat");
-});
-  const equipped=pets.find(x=>x.is_equipped);
-  $("equippedPet").textContent=equipped
-   ?equipped.display_name+" · "+equipped.rarity
-   :"Питомец не выбран";
 
   pets.forEach(p=>{
    const el=document.createElement("div");
    el.className="pet-item"+(p.is_equipped?" equipped":"");
+
    const h=document.createElement("b");
    h.textContent=p.display_name+" · "+p.rarity;
+
    const actions=document.createElement("div");
+
    const equip=document.createElement("button");
    equip.textContent=p.is_equipped?"Надет":"Экипировать";
    equip.disabled=!!p.is_equipped;
    equip.onclick=()=>equipPet(p.id);
+
    const release=document.createElement("button");
    release.className="secondary";
    release.textContent="Снять";
    release.disabled=!p.is_equipped;
    release.onclick=()=>releasePet(p.id);
+
    actions.append(equip,release);
    el.append(h,actions);
+
    if(p.item_code==="christmas_reindeer_pet"){
     const deer=document.createElement("button");
     deer.textContent="🦌 Получить 10 гемов";
     deer.onclick=claimReindeerGems;
     el.append(deer);
    }
+
    box.append(el);
   });
- }catch(e){box.textContent="Ошибка: "+e.message;}
+
+ }catch(e){
+  box.textContent="Ошибка: "+e.message;
+ }
 }
 
 async function equipPet(id){
