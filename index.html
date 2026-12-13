@@ -133,6 +133,17 @@ button:disabled{opacity:.5}
 .pass-level{border:2px solid #e6d9a8;background:linear-gradient(135deg,#fffdf3,#f1fff1)}
 .pass-level h3{color:#986b25}
 .pass-level button{background:linear-gradient(120deg,#e9d28a,#c9edce)}
+ .pet-item,.title-item{
+ background:#fff0f7;
+ border:1px solid #e8cce4;
+ border-radius:14px;
+ padding:12px;
+ margin:10px 0;
+}
+.pet-item.equipped{
+ border:2px solid #d6a52d;
+ background:#fff9df;
+}
 </style>
 </head>
 <body>
@@ -182,6 +193,10 @@ button:disabled{opacity:.5}
 <p>Баланс: <b id="coins">0</b> 🪙</p>
 <p>Гемы: <b id="profileGems">0</b> 💎</p>
 <p>Звание: <b id="title">Игрок</b></p>
+ <div class="card">
+<h3>🏷️ Мои звания</h3>
+<div id="titleCollection">Загрузка...</div>
+ </div>
 <p>Котик: <b id="catLives">10</b>/10 ❤️</p>
 <button class="secondary" id="logoutBtn">Выйти</button>
 </section>
@@ -224,6 +239,9 @@ button:disabled{opacity:.5}
 <button id="spinBtn" style="display:block;width:100%;font-size:17px">
  🎡 Крутить — 1000 монет
 </button>
+ <p id="spinsInfo" class="small" style="text-align:center">
+ Бесплатных прокруток: 0
+ </p>
 
 <h3>🎁 Шансы выпадения призов</h3>
 <div class="wheel-odds">
@@ -241,24 +259,20 @@ button:disabled{opacity:.5}
 <section class="card page-section hidden" id="petsPage">
 <h2>🐾 Мои питомцы</h2>
 <div class="pet-tabs">
-<button data-pet-tab="pet">🐱 Питомец</button>
+<button data-pet-tab="pet">🐾 Питомцы</button>
 <button data-pet-tab="collection">📚 Коллекция</button>
 </div>
 <div id="petTab">
-<h3 id="catName">Белый кот</h3>
-<div id="whiteCat" title="Погладить котика">🐈</div>
-<p>Редкость: Обычный · Способность: +10 монет за нажатие</p>
-<p>❤️ Жизни: <span id="petLives">10</span>/10</p>
-<button id="feedCat">🍖 Покормить — 1000 монет</button>
-<button class="secondary" id="toggleCat">🙈 Скрыть бегущего котика</button>
-<p id="catMessage">Погладь котика!</p>
+<h3>Твой экипированный питомец</h3>
+<div id="equippedPet" class="card">Питомец не выбран</div>
+<div id="petCollectionActions"></div>
+<p id="reindeerMessage"></p>
 </div>
 <div id="collectionTab" class="hidden">
 <h3>📚 Коллекция питомцев</h3>
-<div id="petCollection">🐱 Белый кот — Обычный</div>
+<div id="petCollection">Загрузка...</div>
 </div>
 </section>
-
 <section class="card page-section hidden" id="friendsPage">
 <h2>👥 Мои друзья</h2>
 <input id="friendName" placeholder="Ник друга">
@@ -377,13 +391,34 @@ async function refreshProfile(){
   return;
  }
 
- $("playerName").textContent=(profile.username||"Игрок")+(profile.is_admin?" ⭐":"")+(profile.christmas_title?" 🎄":"");
+$("playerName").textContent=(profile.username||"Игрок")+(profile.is_admin?" ⭐":"")+(profile.christmas_title?" 🎄":"");
+ const {data:equippedPets}=await db.from("christmas_pass_items")
+ .select("display_name")
+ .eq("user_id",currentUser.id)
+ .eq("is_equipped",true)
+ .limit(1);
+
+const petName=equippedPets?.[0]?.display_name||"";
+$("playerName").textContent=
+ (profile.username||"Игрок")+
+ (profile.is_admin?" ⭐":"")+
+ (profile.christmas_title?" 🎄":"")+
+ (petName?" "+petName:"");
  $("coins").textContent=Number(profile.coins||0).toLocaleString("ru-RU");
  $("coinsTop").textContent=$("coins").textContent;
- $("title").textContent=profile.is_admin?"⭐ Администратор":(profile.title||"Игрок");
+ const freeSpins=Number(profile.spins||0);
+
+$("spinBtn").textContent=freeSpins>0
+ ? "🎡 Крутить — бесплатно ("+freeSpins+")"
+ : "🎡 Крутить — 1000 монет";
+
+if($("spinsInfo")){
+ $("spinsInfo").textContent="Бесплатных прокруток: "+freeSpins;
+}
+ $("title").textContent=profile.is_admin?"⭐ Администратор":(profile.selected_title||profile.title||"Игрок");
  $("pigBadge").textContent=profile.has_pig_title?"🐷":"";
- $("catLives").textContent=profile.cat_lives??10;
- $("petLives").textContent=profile.cat_lives??10;
+$("catLives").textContent=profile.cat_lives??10;
+if($("petLives")) $("petLives").textContent=profile.cat_lives??10;
 
  const {data:pass}=await db.from("christmas_pass").select("gems").eq("user_id",currentUser.id).maybeSingle();
  const gems=Number(pass?.gems||0);
@@ -437,6 +472,8 @@ function showPage(id){
  if(id==="questsPage")loadDailyQuests();
  if(id==="giftsPage")loadNewGifts();
  if(id==="christmasPassPage")loadChristmasPass();
+ if(id==="petsPage")loadCollections();
+ if(id==="profilePage")loadTitleCollection();
 }
 
 async function boot(){
@@ -692,6 +729,132 @@ async function addFriend(){
   $("friendName").value="";say("Друг добавлен!");await loadFriends();
  }catch(e){err(e);}
 }
+ 
+async function loadPetCollection(){
+ const box=$("petCollection");
+ if(!box||!currentUser)return;
+ box.textContent="Загрузка...";
+ try{
+  const {data,error}=await db.from("christmas_pass_items")
+   .select("*").eq("user_id",currentUser.id);
+  if(error)throw error;
+  box.replaceChildren();
+  if(!data?.length){
+   box.textContent="Питомцев пока нет. Получи питомца в Christmas Pass или за промокод.";
+   $("equippedPet").textContent="Питомец не выбран";
+   return;
+  }
+  const pets=data.filter(x=>
+   String(x.item_code||"").includes("pet")||
+   x.item_code==="promo_white_cat"
+  );
+  const equipped=pets.find(x=>x.is_equipped);
+  $("equippedPet").textContent=equipped
+   ?equipped.display_name+" · "+equipped.rarity
+   :"Питомец не выбран";
+
+  pets.forEach(p=>{
+   const el=document.createElement("div");
+   el.className="pet-item"+(p.is_equipped?" equipped":"");
+   const h=document.createElement("b");
+   h.textContent=p.display_name+" · "+p.rarity;
+   const actions=document.createElement("div");
+   const equip=document.createElement("button");
+   equip.textContent=p.is_equipped?"Надет":"Экипировать";
+   equip.disabled=!!p.is_equipped;
+   equip.onclick=()=>equipPet(p.id);
+   const release=document.createElement("button");
+   release.className="secondary";
+   release.textContent="Снять";
+   release.disabled=!p.is_equipped;
+   release.onclick=()=>releasePet(p.id);
+   actions.append(equip,release);
+   el.append(h,actions);
+   if(p.item_code==="christmas_reindeer_pet"){
+    const deer=document.createElement("button");
+    deer.textContent="🦌 Получить 10 гемов";
+    deer.onclick=claimReindeerGems;
+    el.append(deer);
+   }
+   box.append(el);
+  });
+ }catch(e){box.textContent="Ошибка: "+e.message;}
+}
+
+async function equipPet(id){
+ try{
+  await rpc("equip_pet",{p_item_id:id});
+  await loadCollections();
+  await refreshProfile();
+  say("Питомец экипирован!");
+ }catch(e){err(e);}
+}
+
+async function releasePet(id){
+ try{
+  await rpc("release_pet",{p_item_id:id});
+  await loadCollections();
+  await refreshProfile();
+  say("Питомец снят. Он остался в коллекции.");
+ }catch(e){err(e);}
+}
+
+async function claimReindeerGems(){
+ try{
+  const result=await rpc("reindeer_gems");
+  say(result?.message||"🦌 Получено 10 гемов!");
+  await refreshProfile();
+  await loadPetCollection();
+ }catch(e){err(e);}
+}
+
+async function loadTitleCollection(){
+ const box=$("titleCollection");
+ if(!box||!currentUser)return;
+ box.textContent="Загрузка...";
+ try{
+  const {data,error}=await db.from("user_titles")
+   .select("title").eq("user_id",currentUser.id);
+  if(error)throw error;
+  box.replaceChildren();
+  if(!data?.length){
+   box.textContent="Званий пока нет.";
+   return;
+  }
+  data.forEach(t=>{
+   const el=document.createElement("div");
+   el.className="title-item";
+   const name=document.createElement("b");
+   name.textContent=t.title;
+   const b=document.createElement("button");
+   b.textContent=profile?.selected_title===t.title?"Выбрано":"Выбрать";
+   b.disabled=profile?.selected_title===t.title;
+   b.onclick=()=>selectTitle(t.title);
+   el.append(name,b);
+   box.append(el);
+  });
+ }catch(e){box.textContent="Ошибка: "+e.message;}
+}
+
+async function selectTitle(title){
+ try{
+  const {error}=await db.from("profiles")
+   .update({selected_title:title,title:title})
+   .eq("id",currentUser.id);
+  if(error)throw error;
+  await refreshProfile();
+  await loadTitleCollection();
+  say("Звание выбрано!");
+ }catch(e){err(e);}
+}
+
+async function loadCollections(){
+ await Promise.all([
+  loadPetCollection(),
+  loadTitleCollection()
+ ]);
+}
+
 
 async function loadFriends(){
  const box=$("friendsList");box.textContent="Загрузка...";
@@ -1008,8 +1171,6 @@ document.querySelectorAll("[data-pet-tab]").forEach(b=>b.onclick=()=>{
 $("refreshAuction").onclick=()=>{loadAuction();loadAuctionMyGifts();};
 $("spinBtn").onclick=spin;
 $("adminClaimAllPass").onclick=adminClaimAllPassRewards;
-$("whiteCat").onclick=()=>catAction("pet");
-$("feedCat").onclick=()=>catAction("feed");
 $("addFriend").onclick=addFriend;
 $("refreshFriends").onclick=loadFriends;
 $("redeemPromo").onclick=redeemPromo;
@@ -1019,11 +1180,7 @@ $("adminGiveGift").onclick=adminGift;
 $("blockOn").onclick=()=>adminBlock(true);
 $("blockOff").onclick=()=>adminBlock(false);
 
-$("toggleCat").onclick=()=>{
- catVisible=!catVisible;
- $("whiteCat").style.opacity=catVisible?"1":".45";
- $("toggleCat").textContent=catVisible?"🙈 Скрыть бегущего котика":"🐾 Показать котика";
-};
+
 
 $("christmasBottom").onclick=()=>{
  if(!currentUser){say("Сначала войди в аккаунт.");return;}
