@@ -263,6 +263,19 @@ button:disabled{opacity:.5}
 <button data-pet-tab="collection">📚 Коллекция</button>
 </div>
 <div id="petTab">
+ <div class="card" id="whiteCatCard">
+ <h3>🐈 Белый кот · Обычный</h3>
+ <div id="whiteCat" onclick="catAction('pet')">🐈</div>
+ <p style="text-align:center">
+  ❤️ Жизни: <b id="petLives">10</b>/10
+ </p>
+ <div class="row">
+  <button id="feedCat">🍖 Покормить</button>
+  <button id="toggleCat">🙈 Скрыть котика</button>
+ </div>
+ <p id="catMessage" class="small"></p>
+ <p class="small">Нажимай на котика, чтобы получать 10 монет.</p>
+ </div>
 <h3>Твой экипированный питомец</h3>
 <div id="equippedPet" class="card">Питомец не выбран</div>
 <div id="petCollectionActions"></div>
@@ -1187,7 +1200,17 @@ $("christmasBottom").onclick=()=>{
  showPage("christmasPassPage");
  window.scrollTo({top:0,behavior:"smooth"});
 };
+$("feedCat").onclick=()=>catAction("feed");
 
+let catVisible=true;
+
+$("toggleCat").onclick=()=>{
+ catVisible=!catVisible;
+ $("whiteCat").style.opacity=catVisible?"1":".45";
+ $("toggleCat").textContent=catVisible
+  ?"🙈 Скрыть котика"
+  :"🐾 Показать котика";
+};
 db.auth.getSession().then(async({data,error})=>{
  if(error){err(error);return;}
  if(data.session){
