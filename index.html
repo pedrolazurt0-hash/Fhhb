@@ -274,8 +274,8 @@ button:disabled{opacity:.5}
   <button id="feedCat">🍖 Покормить</button>
   <button id="toggleCat">🙈 Скрыть котика</button>
  </div>
- <p id="catMessage" class="small"></p>
- <p class="small">Нажимай на котика, чтобы получать 10 монет.</p>
+<p id="catMessage" class="small"></p>
+<p id="petHint" class="small"></p>
  </div>
 <h3>Твой экипированный питомец</h3>
 <div id="equippedPet" class="card">Питомец не выбран</div>
@@ -785,6 +785,10 @@ async function loadPetCollection(){
 
   if(equipped){
    const isCat=equipped.item_code==="promo_white_cat";
+   $("catMessage").textContent="";
+$("petHint").textContent=isCat
+ ? "Нажимай на котика, чтобы получать 10 монет."
+ : "Заботься о своём питомце! ❤️";
    const emoji=isCat?"🐈":
     equipped.item_code==="christmas_reindeer_pet"?"🦌":"🐾";
 
