@@ -8,8 +8,6 @@
         android:label="PEDRO LAZURITO STORE"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        
-
         <receiver
             android:name=".PedroWidget"
             android:exported="true">
