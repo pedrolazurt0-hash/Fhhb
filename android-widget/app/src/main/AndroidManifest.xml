@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
     <uses-permission android:name="android.permission.INTERNET"/>
-
     <application
         android:label="PEDRO LAZURITO STORE"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
-
         <receiver
             android:name=".PedroWidget"
             android:exported="true">
@@ -17,7 +14,5 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pedro_widget_info"/>
         </receiver>
-
     </application>
 </manifest>
-
